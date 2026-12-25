@@ -1,0 +1,31 @@
+[project]
+name = "myopia"
+version = "0.1.0"
+type = "project"
+
+[dependencies]
+R = ">= 4.6"
+aplore3 = "*"
+bonsai = "*"
+brulee = { version = "*", git = "https://github.com/tidymodels/brulee.git", ref = "tidymodels/brulee" }
+cli = "*"
+discrim = "*"
+earth = "*"
+glmnet = "*"
+knitr = "*"
+lightgbm = "*"
+mda = "*"
+mirai = "*"
+ranger = "*"
+RcppTOML = "*"
+rlang = "*"
+sessioninfo = "*"
+tabby = { git = "https://github.com/tidymodels/tabby.git", ref = "tidymodels/tabby" }
+themis = "*"
+tibble = "*"
+tidymodels = "*"
+tidyposterior = "*"
+torch = "*"
+
+[tool.rig]
+r-versions = ["4.6"]

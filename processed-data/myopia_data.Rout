@@ -1,0 +1,241 @@
+
+R version 4.6.1 (2026-06-24) -- "Happy Hop"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: aarch64-apple-darwin23
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> # Creates the data split and resamples used by every other script (via
+> # R/setup.R). Run from the repo root with `make data`.
+> #
+> # The data are from the myopia study in Section 1.6.6 of Hosmer, Lemeshow, and
+> # Sturdivant (2013), Applied Logistic Regression, via the aplore3 package.
+> 
+> library(tidymodels)
+── Attaching packages ────────────────────────────────────── tidymodels 1.5.0 ──
+✔ broom        1.0.13     ✔ recipes      1.4.0 
+✔ dials        1.4.5      ✔ rsample      1.3.2 
+✔ dplyr        1.2.1      ✔ tailor       0.1.0 
+✔ ggplot2      4.0.5      ✔ tidyr        1.3.2 
+✔ infer        1.1.0      ✔ tune         2.1.0 
+✔ modeldata    1.6.0      ✔ workflows    1.3.0 
+✔ parsnip      1.7.0      ✔ workflowsets 1.1.1 
+✔ purrr        1.3.0      ✔ yardstick    1.5.0 
+── Conflicts ───────────────────────────────────────── tidymodels_conflicts() ──
+✖ purrr::discard() masks scales::discard()
+✖ dplyr::filter()  masks stats::filter()
+✖ dplyr::lag()     masks stats::lag()
+✖ recipes::step()  masks stats::step()
+> 
+> # ------------------------------------------------------------------------------
+> 
+> tidymodels_prefer()
+> options(pillar.advice = FALSE, pillar.min_title_chars = Inf)
+> 
+> # ------------------------------------------------------------------------------
+> 
+> data(myopia, package = "aplore3")
+> 
+> myopia_df <-
++   myopia |>
++   as_tibble() |>
++   select(-id) |>
++   rename(
++     year = studyyear,
++     class = myopic,
++     female = gender,
++     spherical_equivalent_refraction = spheq,
++     axial_length = al,
++     anterior_chamber_depth = acd,
++     lens_thickness = lt,
++     vitreous_chamber_depth = vcd,
++     hours_sports = sporthr,
++     hours_reading = readhr,
++     hours_gaming = comphr,
++     hours_studying = studyhr,
++     hours_tv = tvhr,
++     near_work_activities = diopterhr,
++     mother_myopic = mommy,
++     father_myopic = dadmy
++   ) |>
++   mutate(
++     class = factor(tolower(class), levels = c("yes", "no")),
++     female = as.numeric(female == "Female"),
++     mother_myopic = as.numeric(mother_myopic == "Yes"),
++     father_myopic = as.numeric(father_myopic == "Yes")
++   ) |>
++   relocate(class)
+> 
+> # ------------------------------------------------------------------------------
+> # Do not change these seeds: the split and resamples are the ones in the book.
+> 
+> set.seed(3571)
+> myopia_split <- initial_split(myopia_df, strata = class)
+> myopia_train <- training(myopia_split)
+> myopia_test <- testing(myopia_split)
+> 
+> set.seed(538)
+> myopia_rs <- vfold_cv(myopia_train, repeats = 5)
+> 
+> myopia_split
+<Training/Testing/Total>
+<462/156/618>
+> myopia_rs
+#  10-fold cross-validation repeated 5 times 
+# A tibble: 50 × 3
+   splits           id      id2   
+   <list>           <chr>   <chr> 
+ 1 <split [415/47]> Repeat1 Fold01
+ 2 <split [415/47]> Repeat1 Fold02
+ 3 <split [416/46]> Repeat1 Fold03
+ 4 <split [416/46]> Repeat1 Fold04
+ 5 <split [416/46]> Repeat1 Fold05
+ 6 <split [416/46]> Repeat1 Fold06
+ 7 <split [416/46]> Repeat1 Fold07
+ 8 <split [416/46]> Repeat1 Fold08
+ 9 <split [416/46]> Repeat1 Fold09
+10 <split [416/46]> Repeat1 Fold10
+# ℹ 40 more rows
+> 
+> myopia_train |> count(class)
+# A tibble: 2 × 2
+  class     n
+  <fct> <int>
+1 yes      60
+2 no      402
+> myopia_test |> count(class)
+# A tibble: 2 × 2
+  class     n
+  <fct> <int>
+1 yes      21
+2 no      135
+> 
+> # ------------------------------------------------------------------------------
+> 
+> save(
++   myopia_df,
++   myopia_split,
++   myopia_train,
++   myopia_test,
++   myopia_rs,
++   file = "processed-data/myopia_data.RData",
++   compress = "xz"
++ )
+> 
+> # ------------------------------------------------------------------------------
+> 
+> sessioninfo::session_info()
+─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.6.1 (2026-06-24)
+ os       macOS Tahoe 26.7
+ system   aarch64, darwin23
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       America/New_York
+ date     2026-12-24
+ pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
+ quarto   1.10.18 @ /usr/local/bin/quarto
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ ! package      * version    date (UTC) lib source
+   backports      1.5.1      2026-04-03 [1] RSPM (R 4.6.0)
+   broom        * 1.0.13     2026-05-14 [1] RSPM (R 4.6.0)
+   cachem         1.1.0      2024-05-16 [1] RSPM (R 4.6.0)
+   class          7.3-24     2026-08-03 [1] RSPM (R 4.6.0)
+   cli            3.6.6      2026-04-09 [1] RSPM (R 4.6.0)
+   codetools      0.2-20     2024-03-31 [1] RSPM (R 4.6.0)
+   conflicted     1.3.0      2026-12-16 [1] RSPM (R 4.6.0)
+   data.table     1.18.6.1   2026-08-24 [1] RSPM (R 4.6.0)
+   dials        * 1.4.5      2026-11-11 [1] RSPM (R 4.6.0)
+   DiceDesign     1.10       2023-12-07 [1] RSPM (R 4.6.0)
+   dplyr        * 1.2.1      2026-04-03 [1] RSPM (R 4.6.0)
+   farver         2.1.2      2024-05-13 [1] RSPM (R 4.6.0)
+   fastmap        1.2.0      2024-05-15 [1] RSPM (R 4.6.0)
+   furrr          0.4.0      2026-03-31 [1] RSPM (R 4.6.0)
+   future         1.83.0     2026-12-05 [1] RSPM (R 4.6.0)
+   future.apply   1.21.0     2026-10-16 [1] RSPM (R 4.6.0)
+   generics       0.1.4      2025-05-09 [1] RSPM (R 4.6.0)
+   ggplot2      * 4.0.5      2026-12-03 [1] RSPM (R 4.6.0)
+   globals        0.21.0     2026-12-17 [1] RSPM (R 4.6.0)
+   glue           1.8.1      2026-04-17 [1] RSPM (R 4.6.0)
+   gower          1.0.2      2024-12-17 [1] RSPM (R 4.6.0)
+   gtable         0.3.6      2024-10-25 [1] RSPM (R 4.6.0)
+   hardhat        1.4.4      2026-11-26 [1] RSPM (R 4.6.0)
+   infer        * 1.1.0      2025-12-18 [1] RSPM (R 4.6.0)
+   ipred          0.9-16     2026-08-22 [1] RSPM (R 4.6.0)
+   lattice        0.23-1     2026-08-12 [1] RSPM (R 4.6.0)
+   lava           1.12       2026-12-21 [1] RSPM (R 4.6.0)
+   lifecycle      1.0.5      2026-01-08 [1] RSPM (R 4.6.0)
+   listenv        1.2.0      2026-12-17 [1] RSPM (R 4.6.0)
+   lubridate      1.9.5      2026-02-04 [1] RSPM (R 4.6.0)
+   magrittr       2.0.5      2026-04-04 [1] RSPM (R 4.6.0)
+   MASS           7.3-66     2026-07-15 [1] RSPM (R 4.6.0)
+   Matrix         1.7-8      2026-12-14 [1] RSPM (R 4.6.0)
+   memoise        2.0.1      2021-11-26 [1] RSPM (R 4.6.0)
+   modeldata    * 1.6.0      2026-08-21 [1] RSPM (R 4.6.0)
+   nnet           7.3-21     2026-08-03 [1] RSPM (R 4.6.0)
+   parallelly     1.50.0     2026-10-31 [1] RSPM (R 4.6.0)
+   parsnip      * 1.7.0      2026-11-26 [1] RSPM (R 4.6.0)
+   pillar         1.11.1     2025-09-17 [1] RSPM (R 4.6.0)
+   pkgconfig      2.0.3      2019-09-22 [1] RSPM (R 4.6.0)
+   prodlim        2026.03.11 2026-03-11 [1] RSPM (R 4.6.0)
+   purrr        * 1.3.0      2026-12-15 [1] RSPM (R 4.6.0)
+   R6             2.6.1      2025-02-15 [1] RSPM (R 4.6.0)
+   RColorBrewer   1.1-3      2022-04-03 [1] RSPM (R 4.6.0)
+   Rcpp           1.1.2      2026-07-05 [1] RSPM (R 4.6.0)
+   recipes      * 1.4.0      2026-08-24 [1] RSPM (R 4.6.0)
+   rlang          1.3.0      2026-07-05 [1] RSPM (R 4.6.0)
+   ROSE           0.0-4      2021-06-14 [1] RSPM (R 4.6.0)
+   rpart          4.1.27     2026-03-27 [1] RSPM (R 4.6.0)
+   rsample      * 1.3.2      2026-01-30 [1] RSPM (R 4.6.0)
+   rstudioapi     0.19.0     2026-06-11 [1] RSPM (R 4.6.0)
+ R rvenv        * 0.1.0      <NA>       [?] <NA>
+   S7             1.0.1      2026-12-04 [1] RSPM (R 4.6.1)
+   scales       * 1.4.0      2025-04-24 [1] RSPM (R 4.6.0)
+   sessioninfo    1.2.4      2026-06-04 [1] RSPM (R 4.6.0)
+   survival       3.8-13     2026-11-23 [1] RSPM (R 4.6.0)
+   tailor       * 0.1.0      2025-08-25 [1] RSPM (R 4.6.0)
+   themis         1.1.0      2026-08-02 [1] RSPM (R 4.6.0)
+   tibble         3.3.1      2026-01-11 [1] RSPM (R 4.6.0)
+   tidymodels   * 1.5.0      2026-04-23 [1] RSPM (R 4.6.0)
+   tidyr        * 1.3.2      2025-12-19 [1] RSPM (R 4.6.0)
+   tidyselect     1.2.1      2024-03-11 [1] RSPM (R 4.6.0)
+   timechange     0.4.0      2026-01-29 [1] RSPM (R 4.6.0)
+   timeDate       4052.112   2026-01-28 [1] RSPM (R 4.6.0)
+   tune         * 2.1.0      2026-04-17 [1] RSPM (R 4.6.0)
+   utf8           1.2.6      2025-06-08 [1] RSPM (R 4.6.0)
+   vctrs          0.7.4      2026-12-10 [1] RSPM (R 4.6.0)
+   withr          3.0.3      2026-06-19 [1] RSPM (R 4.6.0)
+   workflows    * 1.3.0      2025-08-27 [1] RSPM (R 4.6.0)
+   workflowsets * 1.1.1      2025-05-27 [1] RSPM (R 4.6.0)
+   yardstick    * 1.5.0      2026-11-18 [1] RSPM (R 4.6.0)
+
+ [1] /Users/max/github/myopia/.rvenv/lib
+ [2] /Library/Frameworks/R.framework/Versions/4.6/Resources/library
+
+ * ── Packages attached to the search path.
+ R ── Package was removed from disk.
+
+──────────────────────────────────────────────────────────────────────────────
+> 
+> if (!interactive()) {
++   q("no")
++ }
+> proc.time()
+   user  system elapsed 
+  3.044   0.379   7.680 
