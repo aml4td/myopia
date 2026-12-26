@@ -25,7 +25,7 @@ These rules keep scripts, result files, and object names consistent so the book 
 
 | Group | Keys |
 |---|---|
-| Plain (no adjustment for the imbalance) | `glmnet`, `glmnet_threshold`, `mlp`, `lgb`, `rf`, `tabicl` |
+| Plain (no adjustment for the imbalance) | `glmnet`, `glmnet_threshold`, `mlp`, `lgb`, `rf`, `rbe`, `tabicl` |
 | Sampling and synthesis | `sampling` |
 | Cost-sensitive learning | `glmnet_cost`, `lgb_cost` |
 | Demos | `boundary`, `fda`, `sampled` |

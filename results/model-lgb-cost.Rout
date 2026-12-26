@@ -77,7 +77,7 @@ Saved 'results/myopia_lgb_cost_res.RData'.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-25
+ date     2026-12-26
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -174,4 +174,4 @@ Saved 'results/myopia_lgb_cost_res.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 37.091 128.274 395.666 
+ 36.958 131.415 413.396 

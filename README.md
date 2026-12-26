@@ -10,7 +10,8 @@ To get started:
 
 1. [Install rig](https://rig.r-lib.org/install.html) (version >= 0.11.0). If `rig --version` shows an older version, check `which -a rig` for a second copy.
 2. Open a terminal and run `make env`. This sets up the required software.
-3. In the same terminal, use `make [target]` where the target is the analysis that you want to create.
+3. `make env` installs catboost only on macOS. On other systems, [install it yourself](https://catboost.ai/docs/en/installation/r-installation-binary-installation) before building the `rbe` model.
+4. In the same terminal, use `make [target]` where the target is the analysis that you want to create.
 
 ## List of make targets
 
@@ -55,6 +56,7 @@ brulee:::tab_icl_download_weights(task = "classification")
 | `R/model-mlp.R` | Single-layer neural network |
 | `R/model-lgb.R` | Boosted trees (lightgbm) |
 | `R/model-rf.R` | Random forest |
+| `R/model-rbe.R` | RuleFit (rule-based ensembles via the rbe package), using xgboost, lightgbm, or catboost to make the rules |
 | `R/model-tabicl.R` | TabICL |
 | `R/model-sampling.R` | Ridge regression and boosted trees with four sampling and synthesis methods |
 | `R/model-glmnet-cost.R` | Ridge regression with class weights from 1 to 16 |
@@ -89,10 +91,12 @@ Naming rules, the script template, and how to add a model are in [CONVENTIONS.md
 rig reads dependencies only from `rproj.toml`; it doesn't scan the scripts. Add a package with `rig proj add`, which updates `rproj.toml` and `rproj.lock` and installs it:
 
 ```sh
-rig proj add kernlab                  # CRAN
-rig proj add tidymodels/tabby         # GitHub; add @ref for a branch, tag, or commit
+rig proj add --no-sync kernlab            # CRAN
+rig proj add --no-sync tidymodels/tabby   # GitHub; add @ref for a branch, tag, or commit
 rig proj remove kernlab
 ```
+
+Use `rig proj add --no-sync`, then `make env`. Without `--no-sync`, `rig proj add` syncs the library and removes catboost (it isn't in the lock file); `make env` puts it back.
 
 Commit `rproj.toml` and `rproj.lock` together. `rproj.lock` keeps every version it has pinned until asked to change:
 

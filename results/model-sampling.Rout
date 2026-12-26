@@ -122,21 +122,21 @@ Type 'q()' to quit R.
 +     verbose = TRUE
 +   )
 i 1 of 8 tuning:     Downsample_glmn
-✔ 1 of 8 tuning:     Downsample_glmn (4.4s)
+✔ 1 of 8 tuning:     Downsample_glmn (4.1s)
 i 2 of 8 tuning:     SMOTE_glmn
-✔ 2 of 8 tuning:     SMOTE_glmn (3.6s)
+✔ 2 of 8 tuning:     SMOTE_glmn (3.5s)
 i 3 of 8 tuning:     ROSE_glmn
-✔ 3 of 8 tuning:     ROSE_glmn (3.4s)
+✔ 3 of 8 tuning:     ROSE_glmn (3.5s)
 i 4 of 8 tuning:     Near Miss_glmn
 ✔ 4 of 8 tuning:     Near Miss_glmn (2.6s)
 i 5 of 8 tuning:     Downsample_lgb
-✔ 5 of 8 tuning:     Downsample_lgb (42.5s)
+✔ 5 of 8 tuning:     Downsample_lgb (43s)
 i 6 of 8 tuning:     SMOTE_lgb
-✔ 6 of 8 tuning:     SMOTE_lgb (1m 8.6s)
+✔ 6 of 8 tuning:     SMOTE_lgb (1m 10.6s)
 i 7 of 8 tuning:     ROSE_lgb
-✔ 7 of 8 tuning:     ROSE_lgb (1m 26.3s)
+✔ 7 of 8 tuning:     ROSE_lgb (1m 27.9s)
 i 8 of 8 tuning:     Near Miss_lgb
-✔ 8 of 8 tuning:     Near Miss_lgb (41.3s)
+✔ 8 of 8 tuning:     Near Miss_lgb (43s)
 > 
 > save_results("myopia_sampling_res_set")
 Saved 'results/myopia_sampling_res_set.RData'.
@@ -154,7 +154,7 @@ Saved 'results/myopia_sampling_res_set.RData'.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-25
+ date     2026-12-26
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -256,4 +256,4 @@ Saved 'results/myopia_sampling_res_set.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 18.923  42.105 261.878 
+ 19.104  45.411 267.312 

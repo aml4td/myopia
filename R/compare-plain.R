@@ -9,15 +9,17 @@ load("results/myopia_glmnet_res.RData")
 load("results/myopia_mlp_res.RData")
 load("results/myopia_lgb_res.RData")
 load("results/myopia_rf_res.RData")
+load("results/myopia_rbe_res.RData")
 load("results/myopia_tabicl_res.RData")
 
 myopia_plain_results <-
   as_workflow_set(
-    Glmnet = myopia_glmnet_res,
+    `Logistic Regression (glmnet)` = myopia_glmnet_res,
     MLP = myopia_mlp_res,
     Boosting = myopia_lgb_res,
     TabICL = myopia_tabicl_res,
-    `Random Forest` = myopia_rf_res
+    `Random Forest` = myopia_rf_res,
+    RuleFit = myopia_rbe_res
   )
 
 save_results("myopia_plain_results")

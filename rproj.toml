@@ -20,12 +20,15 @@ ranger = "*"
 RcppTOML = "*"
 rlang = "*"
 sessioninfo = "*"
-tabby = { git = "https://github.com/tidymodels/tabby.git", ref = "tidymodels/tabby" }
+tabby = "*"
 themis = "*"
 tibble = "*"
 tidymodels = "*"
 tidyposterior = "*"
 torch = "*"
+rbe = { version = "*", git = "https://github.com/tidymodels/rbe.git", rev = "parsnip-registration", ref = "tidymodels/rbe@parsnip-registration" }
+lorax = "*"
+xgboost = "*"
 
 [tool.rig]
 r-versions = ["4.6"]

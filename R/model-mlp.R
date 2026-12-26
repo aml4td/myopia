@@ -15,14 +15,13 @@ mlp_spec <-
     hidden_units = tune(),
     penalty = tune(),
     learn_rate = tune(),
-    epochs = 20,
+    epochs = 100L,
     activation = "relu"
   ) |>
   set_engine(
     "brulee",
-    stop_iter = 5,
+    stop_iter = 10,
     optimizer = "SGD",
-    verbose = FALSE,
     batch_size = tune(),
     momentum = tune()
   ) |>
@@ -45,7 +44,7 @@ myopia_mlp_res <-
   mlp_wflow |>
   tune_grid(
     resamples = myopia_rs,
-    grid = 5,
+    grid = 25,
     param_info = mlp_param,
     metrics = cls_mtr,
     control = ctrl_grid

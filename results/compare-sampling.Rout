@@ -191,7 +191,7 @@ Saved 'results/myopia_sampling_compare.RData'.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-25
+ date     2026-12-26
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -282,4 +282,4 @@ Saved 'results/myopia_sampling_compare.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 25.597   0.224  25.858 
+ 26.402   0.229  26.630 

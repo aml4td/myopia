@@ -9,7 +9,7 @@ lgb_spec <-
     min_n = tune(),
     mtry = tune(),
     learn_rate = tune(),
-    stop_iter = 5
+    stop_iter = 10
   ) |>
   set_engine("lightgbm") |>
   set_mode("classification")
