@@ -59,8 +59,9 @@ brulee:::tab_icl_download_weights(task = "classification")
 | `R/model-sampling.R` | Ridge regression and boosted trees with four sampling and synthesis methods |
 | `R/model-glmnet-cost.R` | Ridge regression with class weights from 1 to 16 |
 | `R/model-lgb-cost.R` | Boosted trees with class weights from 1 to 1,024 |
+| `R/demo-boundary.R` | TabICL class boundary for two predictors |
 | `R/demo-fda.R` | Flexible discriminant class boundaries for two predictors, with and without class weights |
-| `R/demo-sampled.R` | Data for the book's shinylive app: sampling methods and class boundaries for two predictors |
+| `R/demo-sampled.R` | Data for the book's shinylive app: sampling methods and TabICL class boundaries for two predictors |
 | `R/compare-plain.R` | Bayesian comparison of the plain models' Brier scores |
 | `R/compare-sampling.R` | Bootstrap intervals for the change in ROC AUC due to sampling |
 

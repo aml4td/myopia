@@ -44,7 +44,7 @@ DATA := processed-data/myopia_data.RData
 PLAIN    := glmnet glmnet_threshold mlp lgb rf tabicl
 SAMPLING := sampling
 COST     := glmnet_cost lgb_cost
-DEMOS    := fda sampled
+DEMOS    := boundary fda sampled
 COMPARES := plain sampling
 
 MODEL_KEYS := $(PLAIN) $(SAMPLING) $(COST)

@@ -28,7 +28,7 @@ These rules keep scripts, result files, and object names consistent so the book 
 | Plain (no adjustment for the imbalance) | `glmnet`, `glmnet_threshold`, `mlp`, `lgb`, `rf`, `tabicl` |
 | Sampling and synthesis | `sampling` |
 | Cost-sensitive learning | `glmnet_cost`, `lgb_cost` |
-| Demos | `fda`, `sampled` |
+| Demos | `boundary`, `fda`, `sampled` |
 | Comparisons | `plain`, `sampling` |
 
 A new model gets a short, lower-case key that doesn't collide with these. Cost-sensitive versions of a model use a `_cost` suffix.

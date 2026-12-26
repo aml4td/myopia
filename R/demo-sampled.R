@@ -1,10 +1,10 @@
 # Data for the book's shinylive app: what the sampling and synthesis methods do
-# to two of the predictors, and the resulting class boundaries. The object names
-# are the ones that the app uses.
+# to two of the predictors, and the resulting TabICL class boundaries. The object
+# names are the ones that the app uses.
 
 source("R/setup.R")
 library(themis)
-library(discrim)
+library(tabby)
 
 # ------------------------------------------------------------------------------
 
@@ -56,10 +56,11 @@ two_pred_grid <-
     vitreous_chamber_depth = seq(vcd_rng[1], vcd_rng[2], length.out = 100)
   )
 
-fit_fda <- function(dat) {
+fit_icl <- function(dat) {
+  set.seed(515)
   workflow(
     class ~ spherical_equivalent_refraction + vitreous_chamber_depth,
-    discrim_flexible(prod_degree = 2)
+    tabular_icl(mode = "classification")
   ) |>
     fit(dat)
 }
@@ -72,25 +73,25 @@ num_captured <- function(fit) {
     nrow()
 }
 
-imbalanced_fda <-
+imbalanced_icl <-
   imbalanced_sampled |>
   group_nest(Data) |>
   mutate(
-    fits = map(data, fit_fda),
+    fits = map(data, fit_icl),
     grid = map(fits, ~ augment(.x, new_data = two_pred_grid)),
     num_hits = map_int(fits, num_captured)
   )
 
 imbalanced_grid <-
-  imbalanced_fda |>
+  imbalanced_icl |>
   select(Data, grid) |>
   unnest(grid) |>
   select(-.pred_class, -.pred_no) |>
   filter(!is.na(.pred_yes)) |>
   relocate(Data, .after = last_col())
 
-imbalanced_hits <- imbalanced_fda$num_hits
-names(imbalanced_hits) <- imbalanced_fda$Data
+imbalanced_hits <- imbalanced_icl$num_hits
+names(imbalanced_hits) <- imbalanced_icl$Data
 
 imbalanced_hits
 

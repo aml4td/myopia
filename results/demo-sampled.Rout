@@ -18,7 +18,7 @@ Type 'demo()' for some demos, 'help()' for on-line help, or
 Type 'q()' to quit R.
 
 > # Data for the book's shinylive app: what the sampling and synthesis methods do
-> # to two of the predictors, and the resulting class boundaries. The object names
+> # to two of the predictors, and the resulting TabICL class boundaries. The object names
 > # are the ones that the app uses.
 > 
 > source("R/setup.R")
@@ -37,7 +37,7 @@ Type 'q()' to quit R.
 ✖ dplyr::lag()     masks stats::lag()
 ✖ recipes::step()  masks stats::step()
 > library(themis)
-> library(discrim)
+> library(tabby)
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -104,10 +104,11 @@ Type 'q()' to quit R.
 +     vitreous_chamber_depth = seq(vcd_rng[1], vcd_rng[2], length.out = 100)
 +   )
 > 
-> fit_fda <- function(dat) {
+> fit_icl <- function(dat) {
++   set.seed(515)
 +   workflow(
 +     class ~ spherical_equivalent_refraction + vitreous_chamber_depth,
-+     discrim_flexible(prod_degree = 2)
++     tabular_icl(mode = "classification")
 +   ) |>
 +     fit(dat)
 + }
@@ -120,29 +121,29 @@ Type 'q()' to quit R.
 +     nrow()
 + }
 > 
-> imbalanced_fda <-
+> imbalanced_icl <-
 +   imbalanced_sampled |>
 +   group_nest(Data) |>
 +   mutate(
-+     fits = map(data, fit_fda),
++     fits = map(data, fit_icl),
 +     grid = map(fits, ~ augment(.x, new_data = two_pred_grid)),
 +     num_hits = map_int(fits, num_captured)
 +   )
 > 
 > imbalanced_grid <-
-+   imbalanced_fda |>
++   imbalanced_icl |>
 +   select(Data, grid) |>
 +   unnest(grid) |>
 +   select(-.pred_class, -.pred_no) |>
 +   filter(!is.na(.pred_yes)) |>
 +   relocate(Data, .after = last_col())
 > 
-> imbalanced_hits <- imbalanced_fda$num_hits
-> names(imbalanced_hits) <- imbalanced_fda$Data
+> imbalanced_hits <- imbalanced_icl$num_hits
+> names(imbalanced_hits) <- imbalanced_icl$Data
 > 
 > imbalanced_hits
 Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek 
-         42          37          23          48          54          34 
+         48          37          15          48          59          21 
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -175,21 +176,23 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
 ─ Packages ───────────────────────────────────────────────────────────────────
  ! package      * version    date (UTC) lib source
    backports      1.5.1      2026-04-03 [1] RSPM (R 4.6.0)
+   bit            4.6.0      2025-03-06 [1] RSPM (R 4.6.0)
+   bit64          4.8.6      2026-09-01 [1] RSPM (R 4.6.0)
    broom        * 1.0.13     2026-05-14 [1] RSPM (R 4.6.0)
+   brulee         1.3.1.9000 2026-12-25 [1] local
    cachem         1.1.0      2024-05-16 [1] RSPM (R 4.6.0)
+   callr          3.8.0      2026-06-05 [1] RSPM (R 4.6.0)
    class          7.3-24     2026-08-03 [1] RSPM (R 4.6.0)
    cli            3.6.6      2026-04-09 [1] RSPM (R 4.6.0)
    codetools      0.2-20     2024-03-31 [1] RSPM (R 4.6.0)
    conflicted     1.3.0      2026-12-16 [1] RSPM (R 4.6.0)
+   coro           1.1.0      2024-11-05 [1] RSPM (R 4.6.0)
    data.table     1.18.6.1   2026-08-24 [1] RSPM (R 4.6.0)
    dials        * 1.4.5      2026-11-11 [1] RSPM (R 4.6.0)
    DiceDesign     1.10       2023-12-07 [1] RSPM (R 4.6.0)
-   discrim      * 1.2.0      2026-11-26 [1] RSPM (R 4.6.0)
    dplyr        * 1.2.1      2026-04-03 [1] RSPM (R 4.6.0)
-   earth          5.3.6      2026-08-21 [1] RSPM (R 4.6.0)
    farver         2.1.2      2024-05-13 [1] RSPM (R 4.6.0)
    fastmap        1.2.0      2024-05-15 [1] RSPM (R 4.6.0)
-   Formula        1.2-6      2026-08-03 [1] RSPM (R 4.6.0)
    furrr          0.4.0      2026-03-31 [1] RSPM (R 4.6.0)
    future         1.83.0     2026-12-05 [1] RSPM (R 4.6.0)
    future.apply   1.21.0     2026-10-16 [1] RSPM (R 4.6.0)
@@ -202,6 +205,7 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
    hardhat        1.4.4      2026-11-26 [1] RSPM (R 4.6.0)
    infer        * 1.1.0      2025-12-18 [1] RSPM (R 4.6.0)
    ipred          0.9-16     2026-08-22 [1] RSPM (R 4.6.0)
+   jsonlite       2.1.0      2026-12-22 [1] RSPM (R 4.6.0)
    lattice        0.23-1     2026-08-12 [1] RSPM (R 4.6.0)
    lava           1.12       2026-12-21 [1] RSPM (R 4.6.0)
    lifecycle      1.0.5      2026-01-08 [1] RSPM (R 4.6.0)
@@ -210,7 +214,6 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
    magrittr       2.0.5      2026-04-04 [1] RSPM (R 4.6.0)
    MASS           7.3-66     2026-07-15 [1] RSPM (R 4.6.0)
    Matrix         1.7-8      2026-12-14 [1] RSPM (R 4.6.0)
-   mda            0.5-5      2024-11-07 [1] RSPM (R 4.6.0)
    memoise        2.0.1      2021-11-26 [1] RSPM (R 4.6.0)
    modeldata    * 1.6.0      2026-08-21 [1] RSPM (R 4.6.0)
    modelenv       0.2.0      2024-10-14 [1] RSPM (R 4.6.0)
@@ -219,8 +222,7 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
    parsnip      * 1.7.0      2026-11-26 [1] RSPM (R 4.6.0)
    pillar         1.11.1     2025-09-17 [1] RSPM (R 4.6.0)
    pkgconfig      2.0.3      2019-09-22 [1] RSPM (R 4.6.0)
-   plotmo         3.7.1      2026-08-21 [1] RSPM (R 4.6.0)
-   plotrix        3.8-16     2026-12-18 [1] RSPM (R 4.6.0)
+   processx       3.10.0     2026-11-19 [1] RSPM (R 4.6.0)
    prodlim        2026.03.11 2026-03-11 [1] RSPM (R 4.6.0)
    purrr        * 1.3.0      2026-12-15 [1] RSPM (R 4.6.0)
    R6             2.6.1      2025-02-15 [1] RSPM (R 4.6.0)
@@ -235,10 +237,12 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
    rstudioapi     0.19.0     2026-06-11 [1] RSPM (R 4.6.0)
  R rvenv        * 0.1.0      <NA>       [?] <NA>
    S7             1.0.1      2026-12-04 [1] RSPM (R 4.6.1)
+   safetensors    0.3.0      2026-08-21 [1] RSPM (R 4.6.0)
    scales       * 1.4.0      2025-04-24 [1] RSPM (R 4.6.0)
    sessioninfo    1.2.4      2026-06-04 [1] RSPM (R 4.6.0)
    sparsevctrs    0.4.0      2026-11-02 [1] RSPM (R 4.6.0)
    survival       3.8-13     2026-11-23 [1] RSPM (R 4.6.0)
+   tabby        * 0.1.1.9000 2026-12-25 [1] local
    tailor       * 0.1.0      2025-08-25 [1] RSPM (R 4.6.0)
    themis       * 1.1.0      2026-08-02 [1] RSPM (R 4.6.0)
    tibble         3.3.1      2026-01-11 [1] RSPM (R 4.6.0)
@@ -247,6 +251,7 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
    tidyselect     1.2.1      2024-03-11 [1] RSPM (R 4.6.0)
    timechange     0.4.0      2026-01-29 [1] RSPM (R 4.6.0)
    timeDate       4052.112   2026-01-28 [1] RSPM (R 4.6.0)
+   torch          0.17.0     2026-04-11 [1] RSPM (R 4.6.0)
    tune         * 2.1.0      2026-04-17 [1] RSPM (R 4.6.0)
    utf8           1.2.6      2025-06-08 [1] RSPM (R 4.6.0)
    vctrs          0.7.4      2026-12-10 [1] RSPM (R 4.6.0)
@@ -268,4 +273,4 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
 + }
 > proc.time()
    user  system elapsed 
-  2.683   0.162   2.853 
+717.191 325.652 221.055 

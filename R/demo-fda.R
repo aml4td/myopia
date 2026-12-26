@@ -1,5 +1,6 @@
 # Flexible discriminant analysis class boundaries for two predictors, with and
-# without case weights
+# without case weights. TabICL is used for the other boundary demos, but it can't
+# use case weights.
 
 source("R/setup.R")
 library(discrim)
