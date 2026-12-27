@@ -2,18 +2,24 @@
 # sampling and synthesis methods are used
 
 source("R/setup.R")
-source("R/specs-glmnet.R")
 
 # ------------------------------------------------------------------------------
 
-load("results/myopia_glmnet_res.RData")
-load("results/myopia_glmnet_threshold_res.RData")
-load("results/myopia_lgb_res.RData")
-load("results/myopia_sampling_res_set.RData")
+load("results/myopia_rbe_res.RData")
+load("results/myopia_tabicl_res.RData")
+load("results/myopia_rbe_sampling_res_set.RData")
+load("results/myopia_tabicl_sampling_res_set.RData")
+
+# The RuleFit and TabICL results for each sampling method
+sampling_res_set <-
+  bind_rows(
+    myopia_rbe_sampling_res_set,
+    myopia_tabicl_sampling_res_set
+  )
 
 model_labels <- c(
-  logistic_reg = "Logistic Regression",
-  boost_tree = "Boosted Tree"
+  rule_fit = "RuleFit",
+  tabular_icl = "TabICL"
 )
 as_model <- function(x) {
   factor(unname(model_labels[x]), levels = unname(model_labels))
@@ -22,39 +28,28 @@ as_model <- function(x) {
 # ------------------------------------------------------------------------------
 # Out-of-sample predictions without sampling
 
-glmn_best <- best_ridge(myopia_glmnet_res)
-
-# The probability estimates are the same for every threshold, so use one of them
-glmn_threshold <-
-  myopia_glmnet_threshold_res |>
-  collect_metrics(type = "wide") |>
-  filter(penalty == glmn_best$penalty & specificity >= 0.8) |>
-  slice_max(sensitivity, with_ties = FALSE) |>
-  pluck("threshold")
-
-glmn_plain_pred <-
-  myopia_glmnet_threshold_res |>
-  collect_predictions(summarize = TRUE) |>
-  filter(penalty == glmn_best$penalty & threshold == glmn_threshold) |>
-  select(.row, plain = .pred_yes) |>
-  mutate(model = as_model("logistic_reg"))
-
-lgb_plain_pred <-
-  myopia_lgb_res |>
+rbe_plain_pred <-
+  myopia_rbe_res |>
   collect_predictions(
-    parameters = select_best(myopia_lgb_res, metric = "brier_class"),
+    parameters = select_best(myopia_rbe_res, metric = "brier_class"),
     summarize = TRUE
   ) |>
   select(.row, plain = .pred_yes) |>
-  mutate(model = as_model("boost_tree"))
+  mutate(model = as_model("rule_fit"))
 
-plain_pred <- bind_rows(glmn_plain_pred, lgb_plain_pred)
+tabicl_plain_pred <-
+  myopia_tabicl_res |>
+  collect_predictions(summarize = TRUE) |>
+  select(.row, plain = .pred_yes) |>
+  mutate(model = as_model("tabular_icl"))
+
+plain_pred <- bind_rows(rbe_plain_pred, tabicl_plain_pred)
 
 # ------------------------------------------------------------------------------
 # Out-of-sample predictions for the best candidate of each sampling method
 
 best_sampling <-
-  myopia_sampling_res_set |>
+  sampling_res_set |>
   collect_metrics() |>
   filter(.metric == "roc_auc") |>
   mutate(
@@ -67,7 +62,7 @@ best_sampling <-
 best_sampling
 
 best_predictions <- function(wflow_id, .config, model, sampling, ...) {
-  myopia_sampling_res_set |>
+  sampling_res_set |>
     extract_workflow_set_result(id = wflow_id) |>
     collect_predictions(summarize = TRUE) |>
     filter(.config == !!.config) |>
@@ -88,14 +83,14 @@ plain_sampling_pred <-
 
 # ------------------------------------------------------------------------------
 
-# Differences are (plain - sampling): positive values mean that the AUC was
-# higher *without* sampling.
+# Differences are (sampling - plain): positive values mean that the AUC was
+# higher *with* sampling.
 sampling_roc_auc <- function(split) {
   methods <- c("Downsample", "SMOTE", "ROSE", "Near Miss")
   dat <- analysis(split)
   plain_roc <- roc_auc_vec(dat$class, dat$plain)
   sampling_roc <- map_dbl(methods, ~ roc_auc_vec(dat$class, dat[[.x]]))
-  tibble(term = methods, estimate = plain_roc - sampling_roc)
+  tibble(term = methods, estimate = sampling_roc - plain_roc)
 }
 
 bootstrap_model <- function(label) {

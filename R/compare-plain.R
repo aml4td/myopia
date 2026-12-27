@@ -12,9 +12,21 @@ load("results/myopia_rf_res.RData")
 load("results/myopia_rbe_res.RData")
 load("results/myopia_tabicl_res.RData")
 
+# The book uses the best ridge model and not the numerically best candidate (see
+# best_ridge() in R/specs-glmnet.R), so only keep the results without a lasso
+# penalty.
+ridge_only <- function(x) {
+  map(x, ~ filter(.x, mixture == 0))
+}
+
+# Assign the columns, since mutate() would drop the tune_results class
+ridge_res <- myopia_glmnet_res
+ridge_res$.metrics <- ridge_only(ridge_res$.metrics)
+ridge_res$.predictions <- ridge_only(ridge_res$.predictions)
+
 myopia_plain_results <-
   as_workflow_set(
-    `Logistic Regression (glmnet)` = myopia_glmnet_res,
+    `Logistic Regression (glmnet)` = ridge_res,
     MLP = myopia_mlp_res,
     Boosting = myopia_lgb_res,
     TabICL = myopia_tabicl_res,

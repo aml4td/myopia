@@ -19,8 +19,9 @@
 #   SET_KEYS). Demos map to R/demo-<key>.R and results/myopia_<key>.RData.
 #   Comparisons map to R/compare-<key>.R and results/myopia_<key>_compare.RData.
 # * Serial on purpose (.NOTPARALLEL): each script starts its own mirai daemons.
-# * processed-data/myopia_data.RData is an order-only prerequisite (|): it is
-#   built only when missing or via `make data`, never because of timestamps.
+# * processed-data/myopia_data.RData depends on R/myopia_data.R, and every result
+#   depends on it, so editing that script rebuilds everything. After a cosmetic
+#   edit: make --old-file=processed-data/myopia_data.RData
 # * After a cosmetic edit to R/setup.R: make --old-file=R/setup.R
 # * Each run appends start, end, elapsed time, and exit status to timings.log.
 #   When a script fails, the end of its log is printed and added to failures.log.
@@ -38,27 +39,40 @@ RESULTS := results
 
 DATA := processed-data/myopia_data.RData
 
+# Written by R/compare-plain.R along with its comparison
+PLAIN_RESULTS := $(RESULTS)/myopia_plain_results.RData
+
+# Written by R/lock-packages.R
+PACKAGES := $(RESULTS)/myopia_packages.RData
+
 # ------------------------------------------------------------------------------
 # Keys
 
-PLAIN    := glmnet glmnet_threshold mlp lgb rf rbe tabicl
-SAMPLING := sampling
-COST     := glmnet_cost lgb_cost
+PLAIN    := glmnet mlp lgb rf rbe rbe_threshold tabicl
+SAMPLING := rbe_sampling tabicl_sampling
+COST     := rbe_cost
 DEMOS    := boundary fda sampled
 COMPARES := plain sampling
 
 MODEL_KEYS := $(PLAIN) $(SAMPLING) $(COST)
 
 # Keys whose script saves a workflow set (myopia_<key>_res_set)
-SET_KEYS := sampling
+SET_KEYS := rbe_sampling tabicl_sampling
 
 # Scripts that source R/specs-glmnet.R or R/specs-lgb.R
-GLMNET_KEYS := glmnet glmnet_threshold glmnet_cost sampling
-LGB_KEYS    := lgb lgb_cost sampling
+GLMNET_KEYS := glmnet
+LGB_KEYS    := lgb
+
+# Scripts that source R/specs-rbe.R (R/model-rbe.R has its own specification)
+RBE_KEYS    := rbe_threshold rbe_sampling rbe_cost
+
+# Results that use the rbe or tabby packages
+RBE_FILES   = $(call model_files,rbe $(RBE_KEYS))
+TABBY_FILES = $(call model_files,tabicl tabicl_sampling) $(call demo_files,boundary sampled)
 
 # Models each comparison script loads
 COMPARE_plain    := glmnet mlp lgb rf rbe tabicl
-COMPARE_sampling := glmnet glmnet_threshold lgb sampling
+COMPARE_sampling := rbe tabicl rbe_sampling tabicl_sampling
 
 script_name = $(subst _,-,$(1))
 model_suffix = $(if $(filter $(1),$(SET_KEYS)),res_set,res)
@@ -68,6 +82,25 @@ compare_file = $(RESULTS)/myopia_$(1)_compare.RData
 model_files = $(foreach k,$(1),$(call model_file,$(k)))
 demo_files = $(foreach k,$(1),$(call demo_file,$(k)))
 compare_files = $(foreach k,$(1),$(call compare_file,$(k)))
+
+# ------------------------------------------------------------------------------
+# Package versions
+#
+# versions/<package> has the installed version and commit. It's only rewritten
+# when these change, so updating rbe or tabby rebuilds the results that use it.
+# Other packages aren't tracked.
+
+TRACKED_PKGS := rbe tabby
+
+version_file = versions/$(1)
+update_version = $(shell \
+  desc=.rvenv/lib/$(1)/DESCRIPTION; out=versions/$(1); \
+  if [ -f $$desc ]; then \
+    mkdir -p versions; \
+    new=$$(grep -E '^(Version|RemoteSha):' $$desc); \
+    if [ "$$new" != "$$(cat $$out 2>/dev/null)" ]; then echo "$$new" > $$out; fi; \
+  fi)
+$(foreach p,$(TRACKED_PKGS),$(call update_version,$(p)))
 
 # ------------------------------------------------------------------------------
 # Running a script
@@ -105,20 +138,20 @@ DATA_RUN = $(call timed_run,R/myopia_data.R,processed-data/myopia_data.Rout)
 .PHONY: all models plain sampling cost demos compares \
   data env check packages list help
 
-all: models demos compares
+all: models demos compares $(PACKAGES)
 models: $(call model_files,$(MODEL_KEYS))
 
 # The plain and sampling groups also build their comparison
-plain: $(call model_files,$(PLAIN)) $(call compare_file,plain)
+plain: $(call model_files,$(PLAIN)) $(call compare_file,plain) $(PLAIN_RESULTS)
 sampling: $(call model_files,$(SAMPLING)) $(call compare_file,sampling)
 cost: $(call model_files,$(COST))
 demos: $(call demo_files,$(DEMOS))
-compares: $(call compare_files,$(COMPARES))
+compares: $(call compare_files,$(COMPARES)) $(PLAIN_RESULTS)
 
 data:
 	$(DATA_RUN)
 
-$(DATA):
+$(DATA): R/myopia_data.R
 	$(DATA_RUN)
 
 # catboost isn't on CRAN. Its macOS binary fails R's staged-install path check,
@@ -151,6 +184,9 @@ check:
 packages:
 	@$(RSCRIPT) R/lock-packages.R
 
+$(PACKAGES): R/lock-packages.R rproj.lock rproj.toml
+	@$(RSCRIPT) R/lock-packages.R > /dev/null
+
 list:
 	@$(foreach k,$(MODEL_KEYS),printf '%-17s R/%-27s %s\n' "$(k)" "model-$(call script_name,$(k)).R" "$(call model_file,$(k))";)
 	@$(foreach k,$(DEMOS),printf '%-17s R/%-27s %s\n' "$(k)" "demo-$(call script_name,$(k)).R" "$(call demo_file,$(k))";)
@@ -164,18 +200,18 @@ help:
 
 # One rule per model, demo, and comparison, generated from the key lists
 define model_rule
-$(call model_file,$(1)): R/model-$(call script_name,$(1)).R R/setup.R | $(DATA)
+$(call model_file,$(1)): R/model-$(call script_name,$(1)).R R/setup.R $(DATA)
 	$$(call timed_run,$$<,$$(call rout,$$<))
 endef
 
 define demo_rule
-$(call demo_file,$(1)): R/demo-$(call script_name,$(1)).R R/setup.R | $(DATA)
+$(call demo_file,$(1)): R/demo-$(call script_name,$(1)).R R/setup.R $(DATA)
 	$$(call timed_run,$$<,$$(call rout,$$<))
 endef
 
 define compare_rule
 $(call compare_file,$(1)): R/compare-$(call script_name,$(1)).R R/setup.R \
-  $(call model_files,$(COMPARE_$(1))) | $(DATA)
+  $(call model_files,$(COMPARE_$(1))) $(DATA)
 	$$(call timed_run,$$<,$$(call rout,$$<))
 endef
 
@@ -184,8 +220,16 @@ $(foreach k,$(DEMOS),$(eval $(call demo_rule,$(k))))
 $(foreach k,$(COMPARES),$(eval $(call compare_rule,$(k))))
 
 # Extra prerequisites
-$(call model_files,$(GLMNET_KEYS)) $(call compare_file,sampling): R/specs-glmnet.R
+$(call model_files,$(GLMNET_KEYS)): R/specs-glmnet.R
 $(call model_files,$(LGB_KEYS)): R/specs-lgb.R
+$(call model_files,$(RBE_KEYS)): R/specs-rbe.R
+$(RBE_FILES): $(call version_file,rbe)
+$(TABBY_FILES): $(call version_file,tabby)
 
-# The threshold is tuned for the candidate chosen from the glmnet results
-$(call model_file,glmnet_threshold): $(call model_file,glmnet)
+# The threshold is tuned for the candidate chosen from the RuleFit results
+$(call model_file,rbe_threshold): $(call model_file,rbe)
+
+# R/compare-plain.R saves this file just before its comparison, so it only needs
+# a new time stamp, unless it was deleted
+$(PLAIN_RESULTS): $(call compare_file,plain)
+	@if [ -f $@ ]; then touch $@; else rm -f $< && $(MAKE) $<; fi

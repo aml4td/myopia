@@ -18,8 +18,8 @@ Type 'demo()' for some demos, 'help()' for on-line help, or
 Type 'q()' to quit R.
 
 > # Data for the book's shinylive app: what the sampling and synthesis methods do
-> # to two of the predictors, and the resulting TabICL class boundaries. The object names
-> # are the ones that the app uses.
+> # to two of the predictors, and the resulting TabICL class boundaries. The object
+> # names are the ones that the app uses.
 > 
 > source("R/setup.R")
 ── Attaching packages ────────────────────────────────────── tidymodels 1.5.0 ──
@@ -169,7 +169,7 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-25
+ date     2026-12-26
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -242,7 +242,7 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
    sessioninfo    1.2.4      2026-06-04 [1] RSPM (R 4.6.0)
    sparsevctrs    0.4.0      2026-11-02 [1] RSPM (R 4.6.0)
    survival       3.8-13     2026-11-23 [1] RSPM (R 4.6.0)
-   tabby        * 0.1.1.9000 2026-12-25 [1] local
+   tabby        * 0.1.1      2026-12-18 [1] RSPM (R 4.6.0)
    tailor       * 0.1.0      2025-08-25 [1] RSPM (R 4.6.0)
    themis       * 1.1.0      2026-08-02 [1] RSPM (R 4.6.0)
    tibble         3.3.1      2026-01-11 [1] RSPM (R 4.6.0)
@@ -273,4 +273,4 @@ Downsampled   Near Miss    Original        ROSE       SMOTE       Tomek
 + }
 > proc.time()
    user  system elapsed 
-717.191 325.652 221.055 
+700.242 329.546 203.687 

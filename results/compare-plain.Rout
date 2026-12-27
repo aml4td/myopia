@@ -45,9 +45,21 @@ Type 'q()' to quit R.
 > load("results/myopia_rbe_res.RData")
 > load("results/myopia_tabicl_res.RData")
 > 
+> # The book uses the best ridge model and not the numerically best candidate (see
+> # best_ridge() in R/specs-glmnet.R), so only keep the results without a lasso
+> # penalty.
+> ridge_only <- function(x) {
++   map(x, ~ filter(.x, mixture == 0))
++ }
+> 
+> # Assign the columns, since mutate() would drop the tune_results class
+> ridge_res <- myopia_glmnet_res
+> ridge_res$.metrics <- ridge_only(ridge_res$.metrics)
+> ridge_res$.predictions <- ridge_only(ridge_res$.predictions)
+> 
 > myopia_plain_results <-
 +   as_workflow_set(
-+     `Logistic Regression (glmnet)` = myopia_glmnet_res,
++     `Logistic Regression (glmnet)` = ridge_res,
 +     MLP = myopia_mlp_res,
 +     Boosting = myopia_lgb_res,
 +     TabICL = myopia_tabicl_res,
@@ -71,18 +83,24 @@ Saved 'results/myopia_plain_results.RData'.
 +     chains = 5
 +   ) |>
 +   compare_to_leader()
+Warning messages:
+1: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: Examine the pairs() plot to diagnose sampling problems
+ 
 > 
 > plain_compare_res
 # Comparisons to the leader (RuleFit)
 # A tibble: 6 × 14
   model  label  rank leader median  lower  upper mean_diff lower_diff upper_diff
   <fct>  <fct> <int> <lgl>   <dbl>  <dbl>  <dbl>     <dbl>      <dbl>      <dbl>
-1 RuleF… Rule…     1 TRUE   0.0828 0.0766 0.0894   0         0            0     
-2 Logis… Logi…     2 FALSE  0.0841 0.0772 0.0907   0.00121  -0.00778      0.0100
-3 TabICL TabI…     3 FALSE  0.0848 0.0779 0.0913   0.00188  -0.00720      0.0108
-4 Boost… Boos…     4 FALSE  0.0883 0.0816 0.0950   0.00550  -0.00360      0.0145
-5 Rando… Rand…     5 FALSE  0.0889 0.0820 0.0956   0.00603  -0.00289      0.0147
-6 MLP    MLP       6 FALSE  0.0912 0.0846 0.0975   0.00832  -0.000452     0.0169
+1 RuleF… Rule…     1 TRUE   0.0810 0.0770 0.0850   0         0           0      
+2 TabICL TabI…     2 FALSE  0.0834 0.0794 0.0873   0.00234  -0.00301     0.00767
+3 Logis… Logi…     3 FALSE  0.0848 0.0809 0.0888   0.00381  -0.00170     0.00913
+4 Boost… Boos…     4 FALSE  0.0862 0.0823 0.0901   0.00516  -0.000215    0.0104 
+5 Rando… Rand…     5 FALSE  0.0867 0.0829 0.0906   0.00572   0.000515    0.0109 
+6 MLP    MLP       6 FALSE  0.0904 0.0865 0.0943   0.00940   0.00397     0.0148 
 # ℹ 4 more variables: pr_worse <dbl>, size <dbl>, pract_equiv <dbl>,
 #   pract_worse <dbl>
 > 
@@ -248,4 +266,4 @@ Saved 'results/myopia_plain_compare.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 30.999   0.787  23.484 
+ 33.880   0.795  22.902 

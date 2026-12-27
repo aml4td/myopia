@@ -35,18 +35,24 @@ Type 'q()' to quit R.
 ✖ dplyr::filter()  masks stats::filter()
 ✖ dplyr::lag()     masks stats::lag()
 ✖ recipes::step()  masks stats::step()
-> source("R/specs-glmnet.R")
 > 
 > # ------------------------------------------------------------------------------
 > 
-> load("results/myopia_glmnet_res.RData")
-> load("results/myopia_glmnet_threshold_res.RData")
-> load("results/myopia_lgb_res.RData")
-> load("results/myopia_sampling_res_set.RData")
+> load("results/myopia_rbe_res.RData")
+> load("results/myopia_tabicl_res.RData")
+> load("results/myopia_rbe_sampling_res_set.RData")
+> load("results/myopia_tabicl_sampling_res_set.RData")
+> 
+> # The RuleFit and TabICL results for each sampling method
+> sampling_res_set <-
++   bind_rows(
++     myopia_rbe_sampling_res_set,
++     myopia_tabicl_sampling_res_set
++   )
 > 
 > model_labels <- c(
-+   logistic_reg = "Logistic Regression",
-+   boost_tree = "Boosted Tree"
++   rule_fit = "RuleFit",
++   tabular_icl = "TabICL"
 + )
 > as_model <- function(x) {
 +   factor(unname(model_labels[x]), levels = unname(model_labels))
@@ -55,39 +61,28 @@ Type 'q()' to quit R.
 > # ------------------------------------------------------------------------------
 > # Out-of-sample predictions without sampling
 > 
-> glmn_best <- best_ridge(myopia_glmnet_res)
-> 
-> # The probability estimates are the same for every threshold, so use one of them
-> glmn_threshold <-
-+   myopia_glmnet_threshold_res |>
-+   collect_metrics(type = "wide") |>
-+   filter(penalty == glmn_best$penalty & specificity >= 0.8) |>
-+   slice_max(sensitivity, with_ties = FALSE) |>
-+   pluck("threshold")
-> 
-> glmn_plain_pred <-
-+   myopia_glmnet_threshold_res |>
-+   collect_predictions(summarize = TRUE) |>
-+   filter(penalty == glmn_best$penalty & threshold == glmn_threshold) |>
-+   select(.row, plain = .pred_yes) |>
-+   mutate(model = as_model("logistic_reg"))
-> 
-> lgb_plain_pred <-
-+   myopia_lgb_res |>
+> rbe_plain_pred <-
++   myopia_rbe_res |>
 +   collect_predictions(
-+     parameters = select_best(myopia_lgb_res, metric = "brier_class"),
++     parameters = select_best(myopia_rbe_res, metric = "brier_class"),
 +     summarize = TRUE
 +   ) |>
 +   select(.row, plain = .pred_yes) |>
-+   mutate(model = as_model("boost_tree"))
++   mutate(model = as_model("rule_fit"))
 > 
-> plain_pred <- bind_rows(glmn_plain_pred, lgb_plain_pred)
+> tabicl_plain_pred <-
++   myopia_tabicl_res |>
++   collect_predictions(summarize = TRUE) |>
++   select(.row, plain = .pred_yes) |>
++   mutate(model = as_model("tabular_icl"))
+> 
+> plain_pred <- bind_rows(rbe_plain_pred, tabicl_plain_pred)
 > 
 > # ------------------------------------------------------------------------------
 > # Out-of-sample predictions for the best candidate of each sampling method
 > 
 > best_sampling <-
-+   myopia_sampling_res_set |>
++   sampling_res_set |>
 +   collect_metrics() |>
 +   filter(.metric == "roc_auc") |>
 +   mutate(
@@ -99,19 +94,19 @@ Type 'q()' to quit R.
 > 
 > best_sampling
 # A tibble: 8 × 5
-  wflow_id        .config          model               sampling   roc_auc
-  <chr>           <chr>            <fct>               <chr>        <dbl>
-1 Downsample_glmn pre0_mod18_post0 Logistic Regression Downsample   0.837
-2 SMOTE_glmn      pre0_mod18_post0 Logistic Regression SMOTE        0.851
-3 ROSE_glmn       pre0_mod18_post0 Logistic Regression ROSE         0.843
-4 Near Miss_glmn  pre0_mod15_post0 Logistic Regression Near Miss    0.743
-5 Downsample_lgb  pre0_mod23_post0 Boosted Tree        Downsample   0.859
-6 SMOTE_lgb       pre0_mod18_post0 Boosted Tree        SMOTE        0.866
-7 ROSE_lgb        pre0_mod13_post0 Boosted Tree        ROSE         0.834
-8 Near Miss_lgb   pre0_mod21_post0 Boosted Tree        Near Miss    0.779
+  wflow_id          .config           model   sampling   roc_auc
+  <chr>             <chr>             <fct>   <chr>        <dbl>
+1 Downsample_rbe    pre0_mod190_post0 RuleFit Downsample   0.863
+2 SMOTE_rbe         pre0_mod187_post0 RuleFit SMOTE        0.868
+3 ROSE_rbe          pre0_mod080_post0 RuleFit ROSE         0.864
+4 Near Miss_rbe     pre0_mod020_post0 RuleFit Near Miss    0.815
+5 Downsample_tabicl pre0_mod0_post0   TabICL  Downsample   0.867
+6 SMOTE_tabicl      pre0_mod0_post0   TabICL  SMOTE        0.821
+7 ROSE_tabicl       pre0_mod0_post0   TabICL  ROSE         0.770
+8 Near Miss_tabicl  pre0_mod0_post0   TabICL  Near Miss    0.696
 > 
 > best_predictions <- function(wflow_id, .config, model, sampling, ...) {
-+   myopia_sampling_res_set |>
++   sampling_res_set |>
 +     extract_workflow_set_result(id = wflow_id) |>
 +     collect_predictions(summarize = TRUE) |>
 +     filter(.config == !!.config) |>
@@ -132,14 +127,14 @@ Type 'q()' to quit R.
 > 
 > # ------------------------------------------------------------------------------
 > 
-> # Differences are (plain - sampling): positive values mean that the AUC was
-> # higher *without* sampling.
+> # Differences are (sampling - plain): positive values mean that the AUC was
+> # higher *with* sampling.
 > sampling_roc_auc <- function(split) {
 +   methods <- c("Downsample", "SMOTE", "ROSE", "Near Miss")
 +   dat <- analysis(split)
 +   plain_roc <- roc_auc_vec(dat$class, dat$plain)
 +   sampling_roc <- map_dbl(methods, ~ roc_auc_vec(dat$class, dat[[.x]]))
-+   tibble(term = methods, estimate = plain_roc - sampling_roc)
++   tibble(term = methods, estimate = sampling_roc - plain_roc)
 + }
 > 
 > bootstrap_model <- function(label) {
@@ -159,16 +154,16 @@ Type 'q()' to quit R.
 > 
 > sampling_roc_reps
 # A tibble: 8 × 7
-  term         .lower .estimate   .upper .alpha .method    model              
-  <chr>         <dbl>     <dbl>    <dbl>  <dbl> <chr>      <fct>              
-1 Downsample -0.0111   -0.00238  0.00572    0.1 percentile Logistic Regression
-2 Near Miss   0.0634    0.119    0.173      0.1 percentile Logistic Regression
-3 ROSE       -0.00904  -0.00148  0.00601    0.1 percentile Logistic Regression
-4 SMOTE      -0.0124   -0.00683 -0.00142    0.1 percentile Logistic Regression
-5 Downsample -0.00881   0.00966  0.0287     0.1 percentile Boosted Tree       
-6 Near Miss   0.0445    0.0826   0.122      0.1 percentile Boosted Tree       
-7 ROSE       -0.00669   0.0118   0.0317     0.1 percentile Boosted Tree       
-8 SMOTE      -0.0136    0.00163  0.0168     0.1 percentile Boosted Tree       
+  term         .lower .estimate   .upper .alpha .method    model  
+  <chr>         <dbl>     <dbl>    <dbl>  <dbl> <chr>      <fct>  
+1 Downsample -0.0475   -0.0194   0.00945    0.1 percentile RuleFit
+2 Near Miss  -0.0860   -0.0467  -0.00769    0.1 percentile RuleFit
+3 ROSE       -0.0302   -0.00403  0.0235     0.1 percentile RuleFit
+4 SMOTE      -0.0262   -0.00239  0.0215     0.1 percentile RuleFit
+5 Downsample -0.00769   0.00268  0.0132     0.1 percentile TabICL 
+6 Near Miss  -0.230    -0.177   -0.123      0.1 percentile TabICL 
+7 ROSE       -0.121    -0.0794  -0.0408     0.1 percentile TabICL 
+8 SMOTE      -0.0679   -0.0406  -0.0139     0.1 percentile TabICL 
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -282,4 +277,4 @@ Saved 'results/myopia_sampling_compare.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 26.402   0.229  26.630 
+ 45.210   0.371  45.583 

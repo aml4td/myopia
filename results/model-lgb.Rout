@@ -161,4 +161,4 @@ Saved 'results/myopia_lgb_res.RData'.
 + }
 > proc.time()
    user  system elapsed 
-  5.700  10.954  52.804 
+  5.630   8.112  55.864 

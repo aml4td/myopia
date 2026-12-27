@@ -67,7 +67,7 @@ Saved 'results/myopia_tabicl_res.RData'.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-25
+ date     2026-12-26
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -138,7 +138,7 @@ Saved 'results/myopia_tabicl_res.RData'.
    scales       * 1.4.0      2025-04-24 [1] RSPM (R 4.6.0)
    sessioninfo    1.2.4      2026-06-04 [1] RSPM (R 4.6.0)
    survival       3.8-13     2026-11-23 [1] RSPM (R 4.6.0)
-   tabby        * 0.1.1.9000 2026-12-25 [1] local
+   tabby        * 0.1.1      2026-12-18 [1] RSPM (R 4.6.0)
    tailor       * 0.1.0      2025-08-25 [1] RSPM (R 4.6.0)
    themis         1.1.0      2026-08-02 [1] RSPM (R 4.6.0)
    tibble         3.3.1      2026-01-11 [1] RSPM (R 4.6.0)
@@ -168,4 +168,4 @@ Saved 'results/myopia_tabicl_res.RData'.
 + }
 > proc.time()
    user  system elapsed 
-  4.118   0.333 169.220 
+  4.717   0.495 193.563 

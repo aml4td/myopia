@@ -17,9 +17,10 @@ Type 'demo()' for some demos, 'help()' for on-line help, or
 'help.start()' for an HTML browser interface to help.
 Type 'q()' to quit R.
 
-> # Cost-sensitive ridge logistic regression: one set of tuning results for each
-> # weight given to the myopic children. The result is a tibble with columns
-> # `class_weight` and `result` (the tune_grid() results).
+> # Cost-sensitive RuleFit: one set of tuning results for each weight given to the
+> # myopic children. The weights are used when making the rules and when fitting
+> # the penalized model. The result is a tibble with columns `class_weight` and
+> # `result` (the tune_grid() results).
 > 
 > source("R/setup.R")
 ── Attaching packages ────────────────────────────────────── tidymodels 1.5.0 ──
@@ -36,7 +37,7 @@ Type 'q()' to quit R.
 ✖ dplyr::filter()  masks stats::filter()
 ✖ dplyr::lag()     masks stats::lag()
 ✖ recipes::step()  masks stats::step()
-> source("R/specs-glmnet.R")
+> source("R/specs-rbe.R")
 > 
 > mirai::daemons(parallel::detectCores() - 2)
 > 
@@ -45,7 +46,6 @@ Type 'q()' to quit R.
 > tune_weighted <- function(class_weight) {
 +   row_weights <- rep(1.0, nrow(myopia_train))
 +   row_weights[myopia_train$class == "yes"] <- class_weight
-+ 
 +   weighted_train <-
 +     myopia_train |>
 +     mutate(cls_wts = importance_weights(row_weights))
@@ -54,22 +54,24 @@ Type 'q()' to quit R.
 +   set.seed(538)
 +   weighted_rs <- vfold_cv(weighted_train, repeats = 5)
 + 
-+   workflow(class ~ ., glmn_ridge_spec) |>
++   set.seed(820)
++   workflow(class ~ ., rbe_spec) |>
 +     add_case_weights(cls_wts) |>
 +     tune_grid(
 +       resamples = weighted_rs,
-+       grid = glmn_ridge_grid,
++       grid = rbe_grid,
 +       metrics = cls_mtr,
-+       control = ctrl_grid
++       # Only the metrics are used; the predictions would make a very large file
++       control = control_grid(parallel_over = "everything")
 +     )
 + }
 > 
-> myopia_glmnet_cost_res <-
+> myopia_rbe_cost_res <-
 +   tibble(class_weight = 2^seq(0, 4, by = 0.5)) |>
 +   mutate(result = map(class_weight, tune_weighted))
 > 
-> save_results("myopia_glmnet_cost_res")
-Saved 'results/myopia_glmnet_cost_res.RData'.
+> save_results("myopia_rbe_cost_res")
+Saved 'results/myopia_rbe_cost_res.RData'.
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -84,13 +86,14 @@ Saved 'results/myopia_glmnet_cost_res.RData'.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-25
+ date     2026-12-26
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
 ─ Packages ───────────────────────────────────────────────────────────────────
  ! package      * version    date (UTC) lib source
    backports      1.5.1      2026-04-03 [1] RSPM (R 4.6.0)
+   bonsai         0.5.0      2026-11-26 [1] RSPM (R 4.6.0)
    broom        * 1.0.13     2026-05-14 [1] RSPM (R 4.6.0)
    cachem         1.1.0      2024-05-16 [1] RSPM (R 4.6.0)
    class          7.3-24     2026-08-03 [1] RSPM (R 4.6.0)
@@ -139,6 +142,7 @@ Saved 'results/myopia_glmnet_cost_res.RData'.
    prodlim        2026.03.11 2026-03-11 [1] RSPM (R 4.6.0)
    purrr        * 1.3.0      2026-12-15 [1] RSPM (R 4.6.0)
    R6             2.6.1      2025-02-15 [1] RSPM (R 4.6.0)
+   rbe          * 0.1.0.9000 2026-12-26 [1] local
    RColorBrewer   1.1-3      2022-04-03 [1] RSPM (R 4.6.0)
    Rcpp           1.1.2      2026-07-05 [1] RSPM (R 4.6.0)
    recipes      * 1.4.0      2026-08-24 [1] RSPM (R 4.6.0)
@@ -151,6 +155,7 @@ Saved 'results/myopia_glmnet_cost_res.RData'.
    S7             1.0.1      2026-12-04 [1] RSPM (R 4.6.1)
    scales       * 1.4.0      2025-04-24 [1] RSPM (R 4.6.0)
    sessioninfo    1.2.4      2026-06-04 [1] RSPM (R 4.6.0)
+   sfd            0.1.0      2024-01-08 [1] RSPM (R 4.6.0)
    shape          1.4.6.1    2024-02-23 [1] RSPM (R 4.6.0)
    survival       3.8-13     2026-11-23 [1] RSPM (R 4.6.0)
    tailor       * 0.1.0      2025-08-25 [1] RSPM (R 4.6.0)
@@ -181,4 +186,4 @@ Saved 'results/myopia_glmnet_cost_res.RData'.
 + }
 > proc.time()
    user  system elapsed 
-  9.409  13.136  26.357 
+ 38.402 161.170 919.806 

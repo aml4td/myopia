@@ -1142,7 +1142,7 @@ metadata = { RemoteHash = "a16b50e41ddbbf2bac236572e3e68c4ef9c76b88faf5cf840c795
 
 [[targets.packages]]
 package = "rbe"
-version = "0.0.1"
+version = "0.1.0.9000"
 binary = false
 platform = "source"
 dependencies = [
@@ -1161,10 +1161,10 @@ dependencies = [
     "generics",
     "vctrs",
 ]
-sources = ["git+https://github.com/tidymodels/rbe.git#commit=2a57e603d4a360d00f76c3519b3945e4d864a042"]
-target = "git/github/tidymodels/rbe/2a57e603d4a360d00f76c3519b3945e4d864a042"
+sources = ["git+https://github.com/tidymodels/rbe.git#commit=ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"]
+target = "git/github/tidymodels/rbe/ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "2a57e603d4a360d00f76c3519b3945e4d864a042", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
+metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
 
 [[targets.packages]]
 package = "libcoin"
@@ -4461,7 +4461,7 @@ metadata = { RemoteHash = "a16b50e41ddbbf2bac236572e3e68c4ef9c76b88faf5cf840c795
 
 [[targets.packages]]
 package = "rbe"
-version = "0.0.1"
+version = "0.1.0.9000"
 binary = false
 platform = "source"
 dependencies = [
@@ -4480,10 +4480,10 @@ dependencies = [
     "generics",
     "vctrs",
 ]
-sources = ["git+https://github.com/tidymodels/rbe.git#commit=2a57e603d4a360d00f76c3519b3945e4d864a042"]
-target = "git/github/tidymodels/rbe/2a57e603d4a360d00f76c3519b3945e4d864a042"
+sources = ["git+https://github.com/tidymodels/rbe.git#commit=ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"]
+target = "git/github/tidymodels/rbe/ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "2a57e603d4a360d00f76c3519b3945e4d864a042", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
+metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
 
 [[targets.packages]]
 package = "libcoin"
@@ -7790,7 +7790,7 @@ metadata = { RemoteHash = "a16b50e41ddbbf2bac236572e3e68c4ef9c76b88faf5cf840c795
 
 [[targets.packages]]
 package = "rbe"
-version = "0.0.1"
+version = "0.1.0.9000"
 binary = false
 platform = "source"
 dependencies = [
@@ -7809,10 +7809,10 @@ dependencies = [
     "generics",
     "vctrs",
 ]
-sources = ["git+https://github.com/tidymodels/rbe.git#commit=2a57e603d4a360d00f76c3519b3945e4d864a042"]
-target = "git/github/tidymodels/rbe/2a57e603d4a360d00f76c3519b3945e4d864a042"
+sources = ["git+https://github.com/tidymodels/rbe.git#commit=ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"]
+target = "git/github/tidymodels/rbe/ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "2a57e603d4a360d00f76c3519b3945e4d864a042", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
+metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
 
 [[targets.packages]]
 package = "libcoin"
@@ -11100,7 +11100,7 @@ metadata = { RemoteHash = "a16b50e41ddbbf2bac236572e3e68c4ef9c76b88faf5cf840c795
 
 [[targets.packages]]
 package = "rbe"
-version = "0.0.1"
+version = "0.1.0.9000"
 binary = false
 platform = "source"
 dependencies = [
@@ -11119,10 +11119,10 @@ dependencies = [
     "generics",
     "vctrs",
 ]
-sources = ["git+https://github.com/tidymodels/rbe.git#commit=2a57e603d4a360d00f76c3519b3945e4d864a042"]
-target = "git/github/tidymodels/rbe/2a57e603d4a360d00f76c3519b3945e4d864a042"
+sources = ["git+https://github.com/tidymodels/rbe.git#commit=ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"]
+target = "git/github/tidymodels/rbe/ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "2a57e603d4a360d00f76c3519b3945e4d864a042", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
+metadata = { RemoteHost = "github.com", RemoteRef = "parsnip-registration", RemoteRepo = "tidymodels/rbe", RemoteSha = "ffd3b331c8f6fc49cc3b6ceecef810bf2aaae2bf", RemoteType = "github", RemoteUrl = "https://github.com/tidymodels/rbe.git", RemoteUsername = "tidymodels" }
 
 [[targets.packages]]
 package = "libcoin"

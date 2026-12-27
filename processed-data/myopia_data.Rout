@@ -87,40 +87,7 @@ Type 'q()' to quit R.
 > myopia_test <- testing(myopia_split)
 > 
 > set.seed(538)
-> myopia_rs <- vfold_cv(myopia_train, repeats = 5)
-> 
-> myopia_split
-<Training/Testing/Total>
-<462/156/618>
-> myopia_rs
-#  10-fold cross-validation repeated 5 times 
-# A tibble: 50 × 3
-   splits           id      id2   
-   <list>           <chr>   <chr> 
- 1 <split [415/47]> Repeat1 Fold01
- 2 <split [415/47]> Repeat1 Fold02
- 3 <split [416/46]> Repeat1 Fold03
- 4 <split [416/46]> Repeat1 Fold04
- 5 <split [416/46]> Repeat1 Fold05
- 6 <split [416/46]> Repeat1 Fold06
- 7 <split [416/46]> Repeat1 Fold07
- 8 <split [416/46]> Repeat1 Fold08
- 9 <split [416/46]> Repeat1 Fold09
-10 <split [416/46]> Repeat1 Fold10
-# ℹ 40 more rows
-> 
-> myopia_train |> count(class)
-# A tibble: 2 × 2
-  class     n
-  <fct> <int>
-1 yes      60
-2 no      402
-> myopia_test |> count(class)
-# A tibble: 2 × 2
-  class     n
-  <fct> <int>
-1 yes      21
-2 no      135
+> myopia_rs <- vfold_cv(myopia_train, repeats = 5, strata = class)
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -147,7 +114,7 @@ Type 'q()' to quit R.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-24
+ date     2026-12-26
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -218,7 +185,6 @@ Type 'q()' to quit R.
    timechange     0.4.0      2026-01-29 [1] RSPM (R 4.6.0)
    timeDate       4052.112   2026-01-28 [1] RSPM (R 4.6.0)
    tune         * 2.1.0      2026-04-17 [1] RSPM (R 4.6.0)
-   utf8           1.2.6      2025-06-08 [1] RSPM (R 4.6.0)
    vctrs          0.7.4      2026-12-10 [1] RSPM (R 4.6.0)
    withr          3.0.3      2026-06-19 [1] RSPM (R 4.6.0)
    workflows    * 1.3.0      2025-08-27 [1] RSPM (R 4.6.0)
@@ -238,4 +204,4 @@ Type 'q()' to quit R.
 + }
 > proc.time()
    user  system elapsed 
-  3.044   0.379   7.680 
+  2.501   0.182   2.699 

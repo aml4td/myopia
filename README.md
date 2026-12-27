@@ -52,15 +52,15 @@ brulee:::tab_icl_download_weights(task = "classification")
 | Script | Contents |
 |---|---|
 | `R/model-glmnet.R` | Penalized logistic regression with all two-way interactions |
-| `R/model-glmnet-threshold.R` | The chosen ridge model, tuned over the probability threshold |
 | `R/model-mlp.R` | Single-layer neural network |
 | `R/model-lgb.R` | Boosted trees (lightgbm) |
 | `R/model-rf.R` | Random forest |
 | `R/model-rbe.R` | RuleFit (rule-based ensembles via the rbe package), using xgboost, lightgbm, or catboost to make the rules |
+| `R/model-rbe-threshold.R` | The best RuleFit model, tuned over the probability threshold |
+| `R/model-rbe-sampling.R` | RuleFit (rules from xgboost, lightgbm, or catboost) with four sampling and synthesis methods |
+| `R/model-tabicl-sampling.R` | TabICL with four sampling and synthesis methods |
+| `R/model-rbe-cost.R` | RuleFit (rules from xgboost, lightgbm, or catboost) with class weights from 1 to 16 |
 | `R/model-tabicl.R` | TabICL |
-| `R/model-sampling.R` | Ridge regression and boosted trees with four sampling and synthesis methods |
-| `R/model-glmnet-cost.R` | Ridge regression with class weights from 1 to 16 |
-| `R/model-lgb-cost.R` | Boosted trees with class weights from 1 to 1,024 |
 | `R/demo-boundary.R` | TabICL class boundary for two predictors |
 | `R/demo-fda.R` | Flexible discriminant class boundaries for two predictors, with and without class weights |
 | `R/demo-sampled.R` | Data for the book's shinylive app: sampling methods and TabICL class boundaries for two predictors |
@@ -73,7 +73,7 @@ brulee:::tab_icl_download_weights(task = "classification")
 |---|---|
 | `R/myopia_data.R` | Data split and resamples → `processed-data/myopia_data.RData` |
 | `R/setup.R` | Sourced by every model, demo, and comparison script: packages, data, metrics, `save_results()` |
-| `R/specs-glmnet.R`, `R/specs-lgb.R` | Specifications and grids shared by several scripts |
+| `R/specs-glmnet.R`, `R/specs-lgb.R`, `R/specs-rbe.R` | Specifications and grids shared by several scripts |
 | `R/model-<key>.R` | One analysis each → `results/myopia_<key>_res.RData` (or `_res_set`) |
 | `R/demo-<key>.R` | Non-model outputs used in the book → `results/myopia_<key>.RData` |
 | `R/compare-<key>.R` | Model comparisons → `results/myopia_<key>_compare.RData` |

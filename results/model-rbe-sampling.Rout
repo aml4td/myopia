@@ -18,7 +18,7 @@ Type 'demo()' for some demos, 'help()' for on-line help, or
 Type 'q()' to quit R.
 
 > # Rebalances the analysis sets by downsampling, SMOTE, ROSE, or Near Miss before
-> # fitting ridge logistic regression and boosted tree models
+> # fitting RuleFit models
 > 
 > source("R/setup.R")
 ── Attaching packages ────────────────────────────────────── tidymodels 1.5.0 ──
@@ -35,17 +35,15 @@ Type 'q()' to quit R.
 ✖ dplyr::filter()  masks stats::filter()
 ✖ dplyr::lag()     masks stats::lag()
 ✖ recipes::step()  masks stats::step()
-> source("R/specs-glmnet.R")
-> source("R/specs-lgb.R")
+> source("R/specs-rbe.R")
 > library(themis)
 > 
 > mirai::daemons(parallel::detectCores() - 2)
 > 
 > # ------------------------------------------------------------------------------
-> # Recipes for boosting: only change the rows
 > 
-> # The themis steps pick their random seed when they are added to the recipe, so
-> # set one here to make the results reproducible.
+> # The same recipes and seed as the boosting models in R/model-sampling.R. The
+> # themis steps pick their random seed when they are added to the recipe.
 > set.seed(29417)
 > down_rec <-
 +   bare_rec |>
@@ -64,43 +62,8 @@ Type 'q()' to quit R.
 +   step_nearmiss(class)
 > 
 > # ------------------------------------------------------------------------------
-> # Recipes for logistic regression: change the rows, then add interactions
 > 
-> down_glmn_rec <-
-+   down_rec |>
-+   step_interact(~ all_predictors():all_predictors()) |>
-+   step_normalize(all_numeric_predictors())
-> 
-> smote_glmn_rec <-
-+   smote_rec |>
-+   step_zv(all_predictors()) |>
-+   step_interact(~ all_predictors():all_predictors())
-> 
-> rose_glmn_rec <-
-+   rose_rec |>
-+   step_zv(all_predictors()) |>
-+   step_interact(~ all_predictors():all_predictors())
-> 
-> nm_glmn_rec <-
-+   nm_rec |>
-+   step_zv(all_predictors()) |>
-+   step_interact(~ all_predictors():all_predictors())
-> 
-> # ------------------------------------------------------------------------------
-> 
-> glmn_set <-
-+   workflow_set(
-+     preproc = list(
-+       Downsample = down_glmn_rec,
-+       SMOTE = smote_glmn_rec,
-+       ROSE = rose_glmn_rec,
-+       `Near Miss` = nm_glmn_rec
-+     ),
-+     models = list(glmn = glmn_ridge_spec)
-+   ) |>
-+   option_add(grid = glmn_ridge_grid)
-> 
-> lgb_set <-
+> myopia_rbe_sampling_res_set <-
 +   workflow_set(
 +     preproc = list(
 +       Downsample = down_rec,
@@ -108,12 +71,9 @@ Type 'q()' to quit R.
 +       ROSE = rose_rec,
 +       `Near Miss` = nm_rec
 +     ),
-+     models = list(lgb = lgb_spec)
++     models = list(rbe = rbe_xgb_spec)
 +   ) |>
-+   option_add(grid = lgb_grid)
-> 
-> myopia_sampling_res_set <-
-+   bind_rows(glmn_set, lgb_set) |>
++   option_add(grid = rbe_xgb_grid) |>
 +   workflow_map(
 +     resamples = myopia_rs,
 +     metrics = cls_mtr,
@@ -121,25 +81,17 @@ Type 'q()' to quit R.
 +     seed = 837,
 +     verbose = TRUE
 +   )
-i 1 of 8 tuning:     Downsample_glmn
-✔ 1 of 8 tuning:     Downsample_glmn (4.1s)
-i 2 of 8 tuning:     SMOTE_glmn
-✔ 2 of 8 tuning:     SMOTE_glmn (3.5s)
-i 3 of 8 tuning:     ROSE_glmn
-✔ 3 of 8 tuning:     ROSE_glmn (3.5s)
-i 4 of 8 tuning:     Near Miss_glmn
-✔ 4 of 8 tuning:     Near Miss_glmn (2.6s)
-i 5 of 8 tuning:     Downsample_lgb
-✔ 5 of 8 tuning:     Downsample_lgb (43s)
-i 6 of 8 tuning:     SMOTE_lgb
-✔ 6 of 8 tuning:     SMOTE_lgb (1m 10.6s)
-i 7 of 8 tuning:     ROSE_lgb
-✔ 7 of 8 tuning:     ROSE_lgb (1m 27.9s)
-i 8 of 8 tuning:     Near Miss_lgb
-✔ 8 of 8 tuning:     Near Miss_lgb (43s)
+i 1 of 4 tuning:     Downsample_rbe
+✔ 1 of 4 tuning:     Downsample_rbe (1m 7.4s)
+i 2 of 4 tuning:     SMOTE_rbe
+✔ 2 of 4 tuning:     SMOTE_rbe (2m 43.3s)
+i 3 of 4 tuning:     ROSE_rbe
+✔ 3 of 4 tuning:     ROSE_rbe (2m 52.5s)
+i 4 of 4 tuning:     Near Miss_rbe
+✔ 4 of 4 tuning:     Near Miss_rbe (1m 6.2s)
 > 
-> save_results("myopia_sampling_res_set")
-Saved 'results/myopia_sampling_res_set.RData'.
+> save_results("myopia_rbe_sampling_res_set")
+Saved 'results/myopia_rbe_sampling_res_set.RData'.
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -161,7 +113,7 @@ Saved 'results/myopia_sampling_res_set.RData'.
 ─ Packages ───────────────────────────────────────────────────────────────────
  ! package      * version    date (UTC) lib source
    backports      1.5.1      2026-04-03 [1] RSPM (R 4.6.0)
-   bonsai       * 0.5.0      2026-11-26 [1] RSPM (R 4.6.0)
+   bonsai         0.5.0      2026-11-26 [1] RSPM (R 4.6.0)
    broom        * 1.0.13     2026-05-14 [1] RSPM (R 4.6.0)
    cachem         1.1.0      2024-05-16 [1] RSPM (R 4.6.0)
    class          7.3-24     2026-08-03 [1] RSPM (R 4.6.0)
@@ -189,11 +141,9 @@ Saved 'results/myopia_sampling_res_set.RData'.
    infer        * 1.1.0      2025-12-18 [1] RSPM (R 4.6.0)
    ipred          0.9-16     2026-08-22 [1] RSPM (R 4.6.0)
    iterators      1.0.14     2022-02-05 [1] RSPM (R 4.6.0)
-   jsonlite       2.1.0      2026-12-22 [1] RSPM (R 4.6.0)
    lattice        0.23-1     2026-08-12 [1] RSPM (R 4.6.0)
    lava           1.12       2026-12-21 [1] RSPM (R 4.6.0)
    lifecycle      1.0.5      2026-01-08 [1] RSPM (R 4.6.0)
-   lightgbm       4.7.0      2026-07-18 [1] RSPM (R 4.6.0)
    listenv        1.2.0      2026-12-17 [1] RSPM (R 4.6.0)
    lubridate      1.9.5      2026-02-04 [1] RSPM (R 4.6.0)
    magrittr       2.0.5      2026-04-04 [1] RSPM (R 4.6.0)
@@ -213,6 +163,7 @@ Saved 'results/myopia_sampling_res_set.RData'.
    prodlim        2026.03.11 2026-03-11 [1] RSPM (R 4.6.0)
    purrr        * 1.3.0      2026-12-15 [1] RSPM (R 4.6.0)
    R6             2.6.1      2025-02-15 [1] RSPM (R 4.6.0)
+   rbe          * 0.1.0.9000 2026-12-26 [1] local
    RColorBrewer   1.1-3      2022-04-03 [1] RSPM (R 4.6.0)
    Rcpp           1.1.2      2026-07-05 [1] RSPM (R 4.6.0)
    recipes      * 1.4.0      2026-08-24 [1] RSPM (R 4.6.0)
@@ -256,4 +207,4 @@ Saved 'results/myopia_sampling_res_set.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 19.104  45.411 267.312 
+ 30.080  27.033 492.132 

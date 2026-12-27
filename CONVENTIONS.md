@@ -6,10 +6,10 @@ These rules keep scripts, result files, and object names consistent so the book 
 
 | Thing | Pattern | Example |
 |---|---|---|
-| Model script | `R/model-<key>.R` (hyphens) | `R/model-lgb-cost.R` |
-| Model result object | `myopia_<key>_res` (underscores) | `myopia_lgb_cost_res` |
-| Workflow-set result | `myopia_<key>_res_set` | `myopia_sampling_res_set` |
-| Model result file | `results/<object name>.RData` | `results/myopia_lgb_cost_res.RData` |
+| Model script | `R/model-<key>.R` (hyphens) | `R/model-rbe-cost.R` |
+| Model result object | `myopia_<key>_res` (underscores) | `myopia_rbe_cost_res` |
+| Workflow-set result | `myopia_<key>_res_set` | `myopia_rbe_sampling_res_set` |
+| Model result file | `results/<object name>.RData` | `results/myopia_rbe_cost_res.RData` |
 | Demo script | `R/demo-<key>.R` | `R/demo-fda.R` |
 | Demo result file | `results/myopia_<key>.RData` | `results/myopia_fda.RData` |
 | Comparison script | `R/compare-<key>.R` | `R/compare-plain.R` |
@@ -18,16 +18,16 @@ These rules keep scripts, result files, and object names consistent so the book 
 
 - The key in the script name, with hyphens turned into underscores, is the key in the object and file names.
 - A model script saves exactly one object: its `_res` or `_res_set`. Derived objects (`_best`, `_pred`, `_mtr`, ROC curves, cost curves, ...) are computed in the book.
-- `myopia_glmnet_cost_res` is a tibble with one row per class weight and the tuning results in the `result` column, since each weight needs its own copy of the resamples.
+- `myopia_rbe_cost_res` is a tibble with one row per class weight and the tuning results in the `result` column, since each weight needs its own copy of the resamples.
 - Always `.RData` (never `.Rdata`). Paths are relative to the repo root. Scripts are run from the repo root.
 
 ### Keys
 
 | Group | Keys |
 |---|---|
-| Plain (no adjustment for the imbalance) | `glmnet`, `glmnet_threshold`, `mlp`, `lgb`, `rf`, `rbe`, `tabicl` |
-| Sampling and synthesis | `sampling` |
-| Cost-sensitive learning | `glmnet_cost`, `lgb_cost` |
+| Plain (no adjustment for the imbalance) | `glmnet`, `mlp`, `lgb`, `rf`, `rbe`, `rbe_threshold`, `tabicl` |
+| Sampling and synthesis | `rbe_sampling`, `tabicl_sampling` |
+| Cost-sensitive learning | `rbe_cost` |
 | Demos | `boundary`, `fda`, `sampled` |
 | Comparisons | `plain`, `sampling` |
 

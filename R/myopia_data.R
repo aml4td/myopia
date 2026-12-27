@@ -54,13 +54,7 @@ myopia_train <- training(myopia_split)
 myopia_test <- testing(myopia_split)
 
 set.seed(538)
-myopia_rs <- vfold_cv(myopia_train, repeats = 5)
-
-myopia_split
-myopia_rs
-
-myopia_train |> count(class)
-myopia_test |> count(class)
+myopia_rs <- vfold_cv(myopia_train, repeats = 5, strata = class)
 
 # ------------------------------------------------------------------------------
 
