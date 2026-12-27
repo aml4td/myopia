@@ -19,7 +19,7 @@ tune_weighted <- function(class_weight) {
 
   # Same seed as R/myopia_data.R, so these are the same folds as myopia_rs
   set.seed(538)
-  weighted_rs <- vfold_cv(weighted_train, repeats = 5)
+  weighted_rs <- vfold_cv(weighted_train, repeats = 5, strata = class)
 
   set.seed(820)
   workflow(class ~ ., rbe_spec) |>
