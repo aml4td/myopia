@@ -64,7 +64,7 @@ Type 'q()' to quit R.
 > rbe_plain_pred <-
 +   myopia_rbe_res |>
 +   collect_predictions(
-+     parameters = select_best(myopia_rbe_res, metric = "brier_class"),
++     parameters = select_best(myopia_rbe_res, metric = "roc_auc"),
 +     summarize = TRUE
 +   ) |>
 +   select(.row, plain = .pred_yes) |>
@@ -94,16 +94,16 @@ Type 'q()' to quit R.
 > 
 > best_sampling
 # A tibble: 8 × 5
-  wflow_id          .config           model   sampling   roc_auc
-  <chr>             <chr>             <fct>   <chr>        <dbl>
-1 Downsample_rbe    pre0_mod190_post0 RuleFit Downsample   0.863
-2 SMOTE_rbe         pre0_mod187_post0 RuleFit SMOTE        0.868
-3 ROSE_rbe          pre0_mod080_post0 RuleFit ROSE         0.864
-4 Near Miss_rbe     pre0_mod020_post0 RuleFit Near Miss    0.815
-5 Downsample_tabicl pre0_mod0_post0   TabICL  Downsample   0.867
-6 SMOTE_tabicl      pre0_mod0_post0   TabICL  SMOTE        0.821
-7 ROSE_tabicl       pre0_mod0_post0   TabICL  ROSE         0.770
-8 Near Miss_tabicl  pre0_mod0_post0   TabICL  Near Miss    0.696
+  wflow_id          .config            model   sampling   roc_auc
+  <chr>             <chr>              <fct>   <chr>        <dbl>
+1 Downsample_rbe    pre0_mod190_post0  RuleFit Downsample   0.863
+2 SMOTE_rbe         pre14_mod180_post0 RuleFit SMOTE        0.865
+3 ROSE_rbe          pre0_mod100_post0  RuleFit ROSE         0.865
+4 Near Miss_rbe     pre14_mod180_post0 RuleFit Near Miss    0.841
+5 Downsample_tabicl pre0_mod0_post0    TabICL  Downsample   0.867
+6 SMOTE_tabicl      pre0_mod0_post0    TabICL  SMOTE        0.821
+7 ROSE_tabicl       pre0_mod0_post0    TabICL  ROSE         0.770
+8 Near Miss_tabicl  pre0_mod0_post0    TabICL  Near Miss    0.696
 > 
 > best_predictions <- function(wflow_id, .config, model, sampling, ...) {
 +   sampling_res_set |>
@@ -156,10 +156,10 @@ Type 'q()' to quit R.
 # A tibble: 8 × 7
   term         .lower .estimate   .upper .alpha .method    model  
   <chr>         <dbl>     <dbl>    <dbl>  <dbl> <chr>      <fct>  
-1 Downsample -0.0475   -0.0194   0.00945    0.1 percentile RuleFit
-2 Near Miss  -0.0860   -0.0467  -0.00769    0.1 percentile RuleFit
-3 ROSE       -0.0302   -0.00403  0.0235     0.1 percentile RuleFit
-4 SMOTE      -0.0262   -0.00239  0.0215     0.1 percentile RuleFit
+1 Downsample -0.0564   -0.0307  -0.00734    0.1 percentile RuleFit
+2 Near Miss  -0.0684   -0.0383  -0.00602    0.1 percentile RuleFit
+3 ROSE       -0.0477   -0.0214   0.00559    0.1 percentile RuleFit
+4 SMOTE      -0.0388   -0.0123   0.0128     0.1 percentile RuleFit
 5 Downsample -0.00769   0.00268  0.0132     0.1 percentile TabICL 
 6 Near Miss  -0.230    -0.177   -0.123      0.1 percentile TabICL 
 7 ROSE       -0.121    -0.0794  -0.0408     0.1 percentile TabICL 
@@ -186,7 +186,7 @@ Saved 'results/myopia_sampling_compare.RData'.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-26
+ date     2026-12-27
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -277,4 +277,4 @@ Saved 'results/myopia_sampling_compare.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 45.210   0.371  45.583 
+ 46.482   0.451  46.962 

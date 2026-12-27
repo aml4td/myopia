@@ -31,7 +31,7 @@ as_model <- function(x) {
 rbe_plain_pred <-
   myopia_rbe_res |>
   collect_predictions(
-    parameters = select_best(myopia_rbe_res, metric = "brier_class"),
+    parameters = select_best(myopia_rbe_res, metric = "roc_auc"),
     summarize = TRUE
   ) |>
   select(.row, plain = .pred_yes) |>
