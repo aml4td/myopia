@@ -43,7 +43,7 @@ Type 'q()' to quit R.
 > 
 > # ------------------------------------------------------------------------------
 > 
-> # The same recipes and seed as the boosting models in R/model-sampling.R. The
+> # R/model-rbe-sampling.R and R/model-tabicl-sampling.R use the same recipes. The
 > # themis steps pick their random seed when they are added to the recipe.
 > set.seed(29417)
 > down_rec <-
@@ -52,7 +52,9 @@ Type 'q()' to quit R.
 > 
 > smote_rec <-
 +   bare_rec |>
-+   step_smote(class)
++   step_zv(all_predictors()) |>
++   step_normalize(all_numeric_predictors()) |>
++   step_smote(class, neighbors = tune())
 > 
 > rose_rec <-
 +   bare_rec |>
@@ -60,11 +62,13 @@ Type 'q()' to quit R.
 > 
 > nm_rec <-
 +   bare_rec |>
-+   step_nearmiss(class)
++   step_zv(all_predictors()) |>
++   step_normalize(all_numeric_predictors()) |>
++   step_nearmiss(class, neighbors = tune())
 > 
 > # ------------------------------------------------------------------------------
 > 
-> myopia_tabicl_sampling_res_set <-
+> tabicl_sampling_set <-
 +   workflow_set(
 +     preproc = list(
 +       Downsample = down_rec,
@@ -73,23 +77,44 @@ Type 'q()' to quit R.
 +       `Near Miss` = nm_rec
 +     ),
 +     models = list(tabicl = tabular_icl(mode = "classification"))
++   )
+> 
+> # TabICL has no tuning parameters, so the number of neighbors is the only one and
+> # only SMOTE and Near Miss have it. The range is the same as in
+> # R/model-rbe-sampling.R. workflow_map() resamples the other two methods without
+> # a grid.
+> neighbors_param <- parameters(neighbors(c(2, 40)))
+> neighbors_grid <- grid_regular(neighbors_param, levels = 10)
+> 
+> myopia_tabicl_sampling_res_set <-
++   tabicl_sampling_set |>
++   option_add(
++     param_info = neighbors_param,
++     grid = neighbors_grid,
++     id = "SMOTE_tabicl"
++   ) |>
++   option_add(
++     param_info = neighbors_param,
++     grid = neighbors_grid,
++     id = "Near Miss_tabicl"
 +   ) |>
 +   workflow_map(
-+     "fit_resamples",
 +     resamples = myopia_rs,
 +     metrics = cls_mtr,
-+     control = ctrl_rs,
++     control = ctrl_grid,
 +     seed = 837,
 +     verbose = TRUE
 +   )
+i	No tuning parameters. `fit_resamples()` will be attempted
 i 1 of 4 resampling: Downsample_tabicl
-✔ 1 of 4 resampling: Downsample_tabicl (1m 38.4s)
-i 2 of 4 resampling: SMOTE_tabicl
-✔ 2 of 4 resampling: SMOTE_tabicl (3m 52.3s)
+✔ 1 of 4 resampling: Downsample_tabicl (1m 24.5s)
+i 2 of 4 tuning:     SMOTE_tabicl
+✔ 2 of 4 tuning:     SMOTE_tabicl (36m 57.1s)
+i	No tuning parameters. `fit_resamples()` will be attempted
 i 3 of 4 resampling: ROSE_tabicl
-✔ 3 of 4 resampling: ROSE_tabicl (3m 40.7s)
-i 4 of 4 resampling: Near Miss_tabicl
-✔ 4 of 4 resampling: Near Miss_tabicl (1m 21.1s)
+✔ 3 of 4 resampling: ROSE_tabicl (3m 40.8s)
+i 4 of 4 tuning:     Near Miss_tabicl
+✔ 4 of 4 tuning:     Near Miss_tabicl (13m 25.2s)
 > 
 > save_results("myopia_tabicl_sampling_res_set")
 Saved 'results/myopia_tabicl_sampling_res_set.RData'.
@@ -107,7 +132,7 @@ Saved 'results/myopia_tabicl_sampling_res_set.RData'.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-26
+ date     2026-12-27
  pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
  quarto   1.10.18 @ /usr/local/bin/quarto
 
@@ -208,5 +233,5 @@ Saved 'results/myopia_tabicl_sampling_res_set.RData'.
 +   q("no")
 + }
 > proc.time()
-   user  system elapsed 
-  6.773   0.616 639.703 
+    user   system  elapsed 
+   7.815    7.258 3334.212 

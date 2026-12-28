@@ -19,7 +19,9 @@ down_rec <-
 
 smote_rec <-
   bare_rec |>
-  step_smote(class)
+  step_zv(all_predictors()) |>
+  step_normalize(all_numeric_predictors()) |>
+  step_smote(class, neighbors = tune())
 
 rose_rec <-
   bare_rec |>
@@ -27,11 +29,13 @@ rose_rec <-
 
 nm_rec <-
   bare_rec |>
-  step_nearmiss(class)
+  step_zv(all_predictors()) |>
+  step_normalize(all_numeric_predictors()) |>
+  step_nearmiss(class, neighbors = tune())
 
 # ------------------------------------------------------------------------------
 
-myopia_tabicl_sampling_res_set <-
+tabicl_sampling_set <-
   workflow_set(
     preproc = list(
       Downsample = down_rec,
@@ -40,12 +44,31 @@ myopia_tabicl_sampling_res_set <-
       `Near Miss` = nm_rec
     ),
     models = list(tabicl = tabular_icl(mode = "classification"))
+  )
+
+# TabICL has no tuning parameters, so the number of neighbors is the only one and
+# only SMOTE and Near Miss have it. The range is the same as in
+# R/model-rbe-sampling.R. workflow_map() resamples the other two methods without
+# a grid.
+neighbors_param <- parameters(neighbors(c(2, 40)))
+neighbors_grid <- grid_regular(neighbors_param, levels = 10)
+
+myopia_tabicl_sampling_res_set <-
+  tabicl_sampling_set |>
+  option_add(
+    param_info = neighbors_param,
+    grid = neighbors_grid,
+    id = "SMOTE_tabicl"
+  ) |>
+  option_add(
+    param_info = neighbors_param,
+    grid = neighbors_grid,
+    id = "Near Miss_tabicl"
   ) |>
   workflow_map(
-    "fit_resamples",
     resamples = myopia_rs,
     metrics = cls_mtr,
-    control = ctrl_rs,
+    control = ctrl_grid,
     seed = 837,
     verbose = TRUE
   )

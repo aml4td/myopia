@@ -101,9 +101,9 @@ Type 'q()' to quit R.
 3 ROSE_rbe          pre0_mod100_post0  RuleFit ROSE         0.865
 4 Near Miss_rbe     pre14_mod180_post0 RuleFit Near Miss    0.841
 5 Downsample_tabicl pre0_mod0_post0    TabICL  Downsample   0.867
-6 SMOTE_tabicl      pre0_mod0_post0    TabICL  SMOTE        0.821
-7 ROSE_tabicl       pre0_mod0_post0    TabICL  ROSE         0.770
-8 Near Miss_tabicl  pre0_mod0_post0    TabICL  Near Miss    0.696
+6 SMOTE_tabicl      pre10_mod0_post0   TabICL  SMOTE        0.829
+7 ROSE_tabicl       pre0_mod0_post0    TabICL  ROSE         0.804
+8 Near Miss_tabicl  pre01_mod0_post0   TabICL  Near Miss    0.765
 > 
 > best_predictions <- function(wflow_id, .config, model, sampling, ...) {
 +   sampling_res_set |>
@@ -161,9 +161,9 @@ Type 'q()' to quit R.
 3 ROSE       -0.0477   -0.0214   0.00559    0.1 percentile RuleFit
 4 SMOTE      -0.0388   -0.0123   0.0128     0.1 percentile RuleFit
 5 Downsample -0.00769   0.00268  0.0132     0.1 percentile TabICL 
-6 Near Miss  -0.230    -0.177   -0.123      0.1 percentile TabICL 
-7 ROSE       -0.121    -0.0794  -0.0408     0.1 percentile TabICL 
-8 SMOTE      -0.0679   -0.0406  -0.0139     0.1 percentile TabICL 
+6 Near Miss  -0.133    -0.0956  -0.0594     0.1 percentile TabICL 
+7 ROSE       -0.0847   -0.0532  -0.0256     0.1 percentile TabICL 
+8 SMOTE      -0.0669   -0.0411  -0.0162     0.1 percentile TabICL 
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -277,4 +277,4 @@ Saved 'results/myopia_sampling_compare.RData'.
 + }
 > proc.time()
    user  system elapsed 
- 46.482   0.451  46.962 
+ 46.519   0.418  47.069 
