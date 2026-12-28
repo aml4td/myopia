@@ -10,7 +10,7 @@ library(tabby)
 
 two_pred_train <-
   myopia_train |>
-  select(class, spherical_equivalent_refraction, vitreous_chamber_depth)
+  select(class, spherical_equivalent_refraction, axial_length)
 
 # SMOTE, Near Miss, and Tomek use distances between points, so the predictors
 # are put in the same units before the sampling step.
@@ -73,7 +73,7 @@ imbalanced_sampled |> count(Data, class)
 # ------------------------------------------------------------------------------
 
 ser_rng <- range(two_pred_train$spherical_equivalent_refraction)
-vcd_rng <- range(two_pred_train$vitreous_chamber_depth)
+al_rng <- range(two_pred_train$axial_length)
 
 two_pred_grid <-
   crossing(
@@ -82,7 +82,7 @@ two_pred_grid <-
       ser_rng[2],
       length.out = 100
     ),
-    vitreous_chamber_depth = seq(vcd_rng[1], vcd_rng[2], length.out = 100)
+    axial_length = seq(al_rng[1], al_rng[2], length.out = 100)
   )
 
 # The recipe is part of the workflow, so the training set and the grid are given

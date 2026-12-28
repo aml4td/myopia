@@ -1,5 +1,5 @@
 
-R version 4.6.1 (2026-06-24) -- "Happy Hop"
+R version 4.6.2 (2026-10-29) -- "Diversified Portfolio"
 Copyright (C) 2026 The R Foundation for Statistical Computing
 Platform: aarch64-apple-darwin23
 
@@ -43,7 +43,7 @@ Type 'q()' to quit R.
 > 
 > two_pred_train <-
 +   myopia_train |>
-+   select(class, spherical_equivalent_refraction, vitreous_chamber_depth)
++   select(class, spherical_equivalent_refraction, axial_length)
 > 
 > # SMOTE, Near Miss, and Tomek use distances between points, so the predictors
 > # are put in the same units before the sampling step.
@@ -123,7 +123,7 @@ Type 'q()' to quit R.
 > # ------------------------------------------------------------------------------
 > 
 > ser_rng <- range(two_pred_train$spherical_equivalent_refraction)
-> vcd_rng <- range(two_pred_train$vitreous_chamber_depth)
+> al_rng <- range(two_pred_train$axial_length)
 > 
 > two_pred_grid <-
 +   crossing(
@@ -132,7 +132,7 @@ Type 'q()' to quit R.
 +       ser_rng[2],
 +       length.out = 100
 +     ),
-+     vitreous_chamber_depth = seq(vcd_rng[1], vcd_rng[2], length.out = 100)
++     axial_length = seq(al_rng[1], al_rng[2], length.out = 100)
 +   )
 > 
 > # The recipe is part of the workflow, so the training set and the grid are given
@@ -175,9 +175,9 @@ Type 'q()' to quit R.
 > 
 > imbalanced_hits
     Downsampled       Near Miss        Original            ROSE  SMOTE (All NN) 
-             48              35              15              48              52 
+             47              43              14              49              53 
 SMOTE (default)           Tomek 
-             59              20 
+             60              18 
 > 
 > # ------------------------------------------------------------------------------
 > 
@@ -195,17 +195,17 @@ SMOTE (default)           Tomek
 > sessioninfo::session_info()
 ─ Session info ───────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.6.1 (2026-06-24)
- os       macOS Tahoe 26.7
+ version  R version 4.6.2 (2026-10-29)
+ os       macOS Golden Gate 27.2.1
  system   aarch64, darwin23
  ui       X11
  language (EN)
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2026-12-27
- pandoc   3.8.2.1 @ /opt/homebrew/bin/pandoc
- quarto   1.10.18 @ /usr/local/bin/quarto
+ date     2026-12-28
+ pandoc   3.9 @ /opt/homebrew/bin/pandoc
+ quarto   1.10.15 @ /usr/local/bin/quarto
 
 ─ Packages ───────────────────────────────────────────────────────────────────
  ! package      * version    date (UTC) lib source
@@ -213,7 +213,7 @@ SMOTE (default)           Tomek
    bit            4.6.0      2025-03-06 [1] RSPM (R 4.6.0)
    bit64          4.8.6      2026-09-01 [1] RSPM (R 4.6.0)
    broom        * 1.0.13     2026-05-14 [1] RSPM (R 4.6.0)
-   brulee         1.3.1.9000 2026-12-25 [1] local
+   brulee         1.3.1.9000 2026-12-27 [1] local
    cachem         1.1.0      2024-05-16 [1] RSPM (R 4.6.0)
    callr          3.8.0      2026-06-05 [1] RSPM (R 4.6.0)
    class          7.3-24     2026-08-03 [1] RSPM (R 4.6.0)
@@ -269,7 +269,7 @@ SMOTE (default)           Tomek
    rsample      * 1.3.2      2026-01-30 [1] RSPM (R 4.6.0)
    rstudioapi     0.19.0     2026-06-11 [1] RSPM (R 4.6.0)
  R rvenv        * 0.1.0      <NA>       [?] <NA>
-   S7             1.0.1      2026-12-04 [1] RSPM (R 4.6.1)
+   S7             1.0.1      2026-12-04 [1] RSPM (R 4.6.0)
    safetensors    0.3.0      2026-08-21 [1] RSPM (R 4.6.0)
    scales       * 1.4.0      2025-04-24 [1] RSPM (R 4.6.0)
    sessioninfo    1.2.4      2026-06-04 [1] RSPM (R 4.6.0)
@@ -306,4 +306,4 @@ SMOTE (default)           Tomek
 + }
 > proc.time()
    user  system elapsed 
-839.119 402.481 244.631 
+640.621 152.187 236.233 
